@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.lpx    text eol=lf
+*.plugin text eol=lf
+*.conf   text eol=lf
+*.yml    text eol=lf
+*.py     text eol=lf
+*.md     text eol=lf
