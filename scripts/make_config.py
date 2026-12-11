@@ -31,12 +31,23 @@ HUB_BY_SOURCE.update({src: hub_path(name) for src, name in EXTRA_SOURCES.items()
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        sys.exit("用法: python3 scripts/make_config.py <GitHub用户名> [输出文件]")
-    user = sys.argv[1]
-    out_path = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "Plugin.mirrored.conf"
+    pos = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if not pos:
+        sys.exit("用法: python3 scripts/make_config.py <GitHub用户名> [输出文件] [--urlencode]")
+    user = pos[0]
+    out_path = Path(pos[1]) if len(pos) > 1 else ROOT / "Plugin.mirrored.conf"
 
-    src = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(r"C:\Users\22769\Downloads\chajian.txt")
+    # --urlencode：分类目录名是中文，个别客户端不认非 ASCII 路径时用编码形式
+    if "--urlencode" in sys.argv:
+        from urllib.parse import quote
+
+        def enc(rel: str) -> str:
+            return "/".join(quote(seg) for seg in rel.split("/"))
+    else:
+        def enc(rel: str) -> str:
+            return rel
+
+    src = Path(pos[2]) if len(pos) > 2 else Path(r"C:\Users\22769\Downloads\chajian.txt")
     manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     url2path = {it["url"]: it["path"] for it in manifest["items"]}
     base = f"https://raw.githubusercontent.com/{user}/loon-plugins/main/"
@@ -51,13 +62,13 @@ def main() -> None:
         # ① script.hub 实时转换条目 → 本仓离线化静态插件
         m = re.search(r"/_start_/(https?://.+?)/_end_/", url)
         if m and m.group(1) in HUB_BY_SOURCE:
-            lines.append(base + HUB_BY_SOURCE[m.group(1)] + ("," + rest if rest else ""))
+            lines.append(base + enc(HUB_BY_SOURCE[m.group(1)]) + ("," + rest if rest else ""))
             hub += 1
             continue
         # ② 普通插件源
         norm = normalize(url)
         if norm in url2path:
-            lines.append(base + url2path[norm] + ("," + rest if rest else ""))
+            lines.append(base + enc(url2path[norm]) + ("," + rest if rest else ""))
             mapped += 1
         else:
             lines.append(ln)

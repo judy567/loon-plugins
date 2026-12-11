@@ -230,7 +230,15 @@ def main() -> int:
 
     # ---- 阶段 1：插件本体
     plugins = {}   # path -> bytes
+    offline = "plugins" in skip
     for it in items:
+        if offline:
+            f = ROOT / it["path"]
+            if f.exists() and f.stat().st_size > 0:
+                plugins[it["path"]] = f.read_bytes()
+            else:
+                failed.append([it["path"], "plugin", "离线模式且仓内无此文件"])
+            continue
         data = None
         for attempt in range(3):
             try:
@@ -258,10 +266,20 @@ def main() -> int:
             sys.path.insert(0, str(ROOT / "scripts"))
             from hub_convert import HUB_ITEMS, build, mijia_js
         for name, kind, src, note in HUB_ITEMS:
+            dest = hub_dest(name)
+            if offline:
+                f = ROOT / dest
+                if f.exists() and f.stat().st_size > 0:
+                    hub_plugins[dest] = f.read_bytes()
+                    hub_notes.append({"name": name, "kind": kind, "note": "离线模式复用",
+                                      "src": src, "path": dest})
+                else:
+                    failed.append([dest, "hub", "离线模式且仓内无此文件"])
+                continue
             try:
                 text = fetch(src).decode("utf-8", "ignore")
             except Exception as e:
-                failed.append([hub_dest(name), "hub", f"源下载失败: {e}"])
+                failed.append([dest, "hub", f"源下载失败: {e}"])
                 continue
             src_dest = hub_src_dest(name, Path(src).suffix)
             write_if_changed(ROOT / src_dest, text.encode("utf-8"), changed)
@@ -492,6 +510,7 @@ def main() -> int:
         "failed": failed,
         "changed": len(changed),
         "removed": removed,
+        "skipped_stages": sorted(skip),
     }, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"更新 {len(changed)} 个文件 / 失败 {len(failed)} 条")
