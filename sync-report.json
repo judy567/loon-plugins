@@ -4,78 +4,85 @@
   {
    "name": "JDPure",
    "kind": "native",
-   "note": "离线模式复用",
+   "note": "作者自带 Loon 版",
    "src": "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.plugin",
    "path": "01-去广告/JDPure.plugin"
   },
   {
    "name": "youtube-enhance",
    "kind": "surge",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/gholts/surge/main/modules/youtube-enhance.sgmodule",
    "path": "03-音视频增强/youtube-enhance.plugin"
   },
   {
    "name": "MiJia",
    "kind": "jq",
-   "note": "离线模式复用",
+   "note": "已转换 5 条 jq",
    "src": "https://raw.githubusercontent.com/luoxmc/loon/main/surge/Plugins/MiJia.sgmoudle",
    "path": "01-去广告/MiJia.plugin"
   },
   {
    "name": "MT",
    "kind": "filter",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.snippet",
    "path": "05-网络与访问/MT.plugin"
   },
   {
    "name": "migu_vip_share",
    "kind": "qx",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/migu_vip_share.snippet",
    "path": "02-会员解锁/migu_vip_share.plugin"
   },
   {
    "name": "mgtv_vip",
    "kind": "qx",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mgtv_vip.snippet",
    "path": "02-会员解锁/mgtv_vip.plugin"
   },
   {
    "name": "pixivAds",
    "kind": "hybrid",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/pixivAds.js",
    "path": "01-去广告/pixivAds.plugin"
   },
   {
    "name": "kuwo",
    "kind": "hybrid",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js",
    "path": "02-会员解锁/kuwo.plugin"
   },
   {
    "name": "ximalaya",
    "kind": "hybrid",
-   "note": "离线模式复用",
+   "note": "已转换",
    "src": "https://raw.githubusercontent.com/WeiGiegie/666/main/ximalaya.js",
    "path": "02-会员解锁/ximalaya.plugin"
   }
  ],
- "deps_mirrored": 0,
- "deps_failed": 0,
+ "deps_mirrored": 199,
+ "deps_failed": 2,
  "deps_cached": 0,
- "deep_mirrored": 0,
+ "deep_mirrored": 43,
  "kelee_files": 388,
- "failed": [],
- "changed": 0,
+ "failed": [
+  [
+   "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
+   "dep",
+   "curl: 内容异常（14B）"
+  ],
+  [
+   "_deps/sooyaaabo/Loon/main/Icon/App-Icon/iTunes.png",
+   "dep",
+   "jsdelivr: HTTP Error 404: Not Found"
+  ]
+ ],
+ "changed": 2,
  "removed": [],
- "skipped_stages": [
-  "deps",
-  "kelee",
-  "plugins"
- ]
+ "skipped_stages": []
 }
