@@ -56,26 +56,16 @@
    "src": "https://raw.githubusercontent.com/WeiGiegie/666/main/ximalaya.js"
   }
  ],
- "deps_mirrored": 200,
- "deps_failed": 3,
- "deep_mirrored": 43,
+ "deps_mirrored": 138,
+ "deps_failed": 1,
+ "deep_mirrored": 44,
  "kelee_files": 388,
  "failed": [
   [
    "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
    "dep",
    "curl: 内容异常（14B）"
-  ],
-  [
-   "_deps/Guding88/Script/main/APPheji_iTunes.js",
-   "dep",
-   "curl: 内容异常（246718B）"
-  ],
-  [
-   "_deps/sooyaaabo/Loon/main/Icon/App-Icon/iTunes.png",
-   "dep",
-   "jsdelivr: HTTP Error 404: Not Found"
   ]
  ],
- "changed": 32
+ "changed": 64
 }
