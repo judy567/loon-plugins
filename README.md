@@ -16,11 +16,17 @@ Loon 插件镜像仓。把散落在几十个上游作者、以及若干已失效
 同步是**覆盖式**的：上游改了就直接覆盖，不会产生冲突。你的 Loon 里用的链接始终不变。
 
 ```
-<上游 owner>/<文件名>        例如 fkingikelee/BaiduSearchWebpage_remove_ads.lpx
-.sources.json                源清单
+<上游 owner>/<文件名>        在用插件，例如 fkingikelee/BaiduSearchWebpage_remove_ads.lpx
+_deps/<owner>/<repo>/<分支>/ 插件依赖的 JS / jq / 图标（内容已改写指向本仓）
+hub/                         script.hub 那批「实时转换」条目的离线化静态插件
+kelee-full/                  可莉(fkingikelee)整仓备份：275 个 lpx + 106 个 js + 6 个 jq
+sources.json                 源清单
+deps.json                    依赖映射：上游 URL → 本仓路径
+kelee-tree.json              可莉仓库文件树缓存
 scripts/make_manifest.py     从自己的 Loon 配置生成清单
 scripts/make_config.py       生成指向本仓的 [Plugin] 段
 scripts/sync.py              同步执行器
+scripts/hub_convert.py       Surge module / QX rewrite → Loon 插件的离线转换器
 ```
 
 ## 已部署状态
@@ -52,8 +58,9 @@ python3 scripts/make_config.py <你的GitHub用户名> Plugin.mirrored.conf
 **上游改名不会断，但镜像不会自动跟着改。** 例如 BiliUniverse 已改名为 `Biliverse`
 （旧名靠 301 维持）。仓库里用的是新名，如果上游再改名，需要改 `sources.json` 里那一行。
 
-**插件能加载 ≠ 功能生效。** 很多 `.lpx` 只有一行 `script-path=`，真正干活的 JS 在别的仓库，
-本仓只镜像插件文件本身。上游脚本仓库删了，插件会静默失效（既不报错也不生效）。
+**插件能加载 ≠ 功能生效。** 很多 `.lpx` 只有一行 `script-path=`，真正干活的 JS 在别的仓库。
+本仓现在把这些 JS 一起镜像进 `_deps/`，并把插件里的 URL 改写成本仓直链，所以上游删仓
+也不会再让插件静默失效。（铁律：改写是在每次抓到的上游原始内容上做的，上游更新会自然带入。）
 
 **Release 型插件抓的是 latest。** `BiliUniverse`、`NSRingo`、`DualSubs`、`Duncan588`
 走 `releases/latest/download`。如果上游删掉旧 tag 只留新 tag，镜像会在下次同步时跟着换，

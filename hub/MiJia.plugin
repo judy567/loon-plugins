@@ -1,0 +1,18 @@
+#!name = 米家去广告
+#!desc = 移除米家开屏广告，移除设备页面顶部广告，移除我的页面轮播图广告。 （上游 jq 重写已改写为等价 JS）
+#!author = luoxx[https://github.com/luoxmc/loon/blob/main/README.md]
+#!homepage = https://github.com/luoxmc/loon/blob/main/README.md
+#!date = 2026-06-06 12:36:35
+#!tag = 去广告
+#!category = luoxx
+#!loon_version = 3.2.1
+
+[Script]
+http-response ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/model\/banner, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/hub/js/mijia_jq.js, requires-body=true, max-size=-1, timeout=60
+http-response ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/resource\/realtime\/openingBanner, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/hub/js/mijia_jq.js, requires-body=true, max-size=-1, timeout=60
+http-response ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/openingBanner, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/hub/js/mijia_jq.js, requires-body=true, max-size=-1, timeout=60
+http-response ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/carousel\/banners, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/hub/js/mijia_jq.js, requires-body=true, max-size=-1, timeout=60
+http-response ^https:\/\/home\.mi\.com\/cgi-op\/api\/v1\/recommendation\/myTab, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/hub/js/mijia_jq.js, requires-body=true, max-size=-1, timeout=60
+
+[MITM]
+hostname = home.mi.com

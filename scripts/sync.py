@@ -1,48 +1,81 @@
 #!/usr/bin/env python3
-"""按 sources.json 把上游文件同步到本仓库。
+"""把上游插件 + 它们依赖的 JS/资源 + 可莉全量仓库，同步进本仓。
 
-- 内容有变化才写盘；全部无变化则退出码 0 且不产生 commit（工作流据此判断）
-- 单个源失败不会中断整体，最后汇总失败清单并以退出码 1 结束
-- raw.githubusercontent.com 失败时自动回退到 jsDelivr
+分阶段执行，任一条目失败不中断整体，最后汇总并返回退出码 1：
+
+  1. plugins   —— 按 sources.json 抓 .lpx/.plugin（校验不是 HTML 兜底页）
+  2. deps      —— 扫描插件里引用的 js/jq/png/json，逐条抓进 _deps/
+  3. deps2     —— 再扫一层：JS 内部引用的 raw 链接也抓下来（只备份不改写）
+  4. rewrite   —— 把插件内的上游 URL 改写成本仓直链
+  5. kelee     —— 可莉全量仓库备份（几百个插件 + 全部 JS/JQ）
+  6. report    —— 写 sync-report.json
+
+设计要点：
+- 改写是在「每次抓到的上游原始字节」上做的，所以上游更新会自然带入，不会积累脏改动
+- 依赖路径由 URL 确定性推导（`_deps/<owner>/<repo>/<branch>/<path>`），不依赖运行顺序
+- 抓不到 / 内容像 HTML 的依赖，该条保留上游原链，下次再试，不会写出坏文件
 """
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "sources.json"
-UA = "loon-plugins-sync/1.0 (+https://github.com)"
-TIMEOUT = 25
+DEPS_INDEX = ROOT / "deps.json"
+KEFULL_TREE = ROOT / "kelee-tree.json"
+REPORT = ROOT / "sync-report.json"
 
+OWNER = "judy567"
+REPO = "loon-plugins"
+BRANCH = "main"
+BASE = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/"
+
+KEFULL_SRC = "fkingikelee/fkikelee"
+KEFULL_BRANCH = "main"
+KEFULL_DIR = "kelee-full"
+
+UA = "loon-plugins-sync/2.0 (+https://github.com)"
+TIMEOUT = 30
+WORKERS = 8
+
+# 需要镜像的引用类型（README/md 属于文档不是运行依赖，不镜像；apple CDN 之类不碰）
+DEP_EXTS = {"js", "jq", "json", "png", "jpg", "jpeg", "gif", "webp"}
+IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8", b"GIF8", b"RIFF")
+IMAGE_EXTS = {"png", "jpg", "jpeg", "gif", "webp"}
+URL_RE = re.compile(r"https?://[^\s,;\"'\)>\]}]+")
+
+
+# ---------------------------------------------------------------- 抓取
 
 def _curl(url: str) -> bytes:
-    """urllib 对部分 release 跳转不友好，退回系统 curl。"""
     import subprocess
     out = subprocess.run(
         ["curl", "-sSL", "--max-time", str(TIMEOUT), "-A", UA, url],
         capture_output=True,
     )
     if out.returncode != 0 or not out.stdout:
-        raise RuntimeError(f"curl 失败: {out.stderr[:120]!r}")
+        raise RuntimeError(f"curl 失败: {out.stderr[:100]!r}")
     return out.stdout
 
 
 def fetch(url: str) -> bytes:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return r.read()
-    except Exception:
-        pass
+    for attempt in (1, 2):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return r.read()
+        except Exception:
+            time.sleep(0.3 * attempt)
     try:
         return _curl(url)
     except Exception:
         pass
-    # 回退 jsDelivr（仅 raw 链接有效）
     if "raw.githubusercontent.com/" in url:
         tail = url.split("raw.githubusercontent.com/", 1)[1]
         owner, rest = tail.split("/", 1)
@@ -55,43 +88,360 @@ def fetch(url: str) -> bytes:
     raise RuntimeError("all endpoints failed")
 
 
+# ---------------------------------------------------------------- 校验
+
 def looks_like_plugin(data: bytes) -> bool:
     head = data[:400].lstrip().lower()
     if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
         return False
-    return b"#!name" in data[:800] or b"[script]" in data[:4000].lower() or b"[rewrite]" in data[:4000].lower()
+    low = data[:4000].lower()
+    return b"#!name" in low or b"[script]" in low or b"[rewrite]" in low or b"[mitm]" in low
+
+
+def looks_like_asset(data: bytes, ext: str) -> bool:
+    if not data:
+        return False
+    head = data[:400].lstrip().lower()
+    if head.startswith(b"<!doctype html") or head.startswith(b"<html"):
+        return False
+    # 图片只认「是图片」，不强制扩展名与格式一致（上游常见 png 实为 jpeg）
+    if ext in IMAGE_EXTS and not data.startswith(IMAGE_MAGIC):
+        return False
+    if data.startswith(b"404: Not Found"):
+        return False
+    return True
+
+
+def jsdelivr(url: str):
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/(?:blob|raw)/([^/]+)/(.+)", url)
+    if m:
+        o, r, b, rest = m.groups()
+        return f"https://cdn.jsdelivr.net/gh/{o}/{r}@{b}/{rest.split('?')[0]}"
+    if "raw.githubusercontent.com/" not in url:
+        return None
+    tail = url.split("raw.githubusercontent.com/", 1)[1]
+    owner, rest = tail.split("/", 1)
+    repo, _, path = rest.partition("/")
+    branch, _, sub = path.partition("/")
+    return f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{sub}"
+
+
+# ---------------------------------------------------------------- 依赖路径
+
+def _safe(seg: str) -> str:
+    seg = re.sub(r"%(?![0-9A-Fa-f]{2})", "_", seg)
+    seg = re.sub(r"[^A-Za-z0-9._%@+-]", "_", seg)
+    return seg[:120] or "_"
+
+
+def dep_path(url: str):
+    """URL → 仓内路径（不含 BASE）。无法镜像的返回 None。"""
+    clean = url.split("#")[0]
+    path_part, _, query = clean.partition("?")
+
+    m = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.+)", path_part)
+    if m:
+        o, r, b, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", _safe(o), _safe(r), _safe(b)] + segs), query
+
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/(.+)", path_part)
+    if m:
+        o, r, tag, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", _safe(o), _safe(r), "release", _safe(tag)] + segs), query
+
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/releases/latest/download/(.+)", path_part)
+    if m:
+        o, r, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", _safe(o), _safe(r), "release", "latest"] + segs), query
+
+    m = re.match(r"https://github\.com/([^/]+)/([^/]+)/(?:raw|blob)/([^/]+)/(.+)", path_part)
+    if m:
+        o, r, b, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", _safe(o), _safe(r), _safe(b)] + segs), query
+
+    m = re.match(r"https://gist\.githubusercontent\.com/([^/]+)/([^/]+)/raw/(.+)", path_part)
+    if m:
+        u, gid, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", "gist", _safe(u), _safe(gid)] + segs), query
+
+    m = re.match(r"https://cdn\.jsdelivr\.net/gh/([^/@]+)/([^/@]+)@([^/]+)/(.+)", path_part)
+    if m:
+        o, r, b, rest = m.groups()
+        segs = [_safe(s) for s in rest.split("/")]
+        return "/".join(["_deps", _safe(o), _safe(r), _safe(b)] + segs), query
+
+    return None
+
+
+def ext_of(url: str) -> str:
+    tail = url.split("?")[0].split("#")[0].rsplit("/", 1)[-1]
+    return tail.rsplit(".", 1)[-1].lower() if "." in tail else ""
+
+
+def collect_dep_urls(text: str):
+    """收集运行期依赖 URL。整行注释里的链接属于说明文档，不算依赖。"""
+    body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+    out = set()
+    for u in URL_RE.findall(body):
+        u = u.rstrip(".,);'\"")
+        if ext_of(u) in DEP_EXTS:
+            out.add(u)
+    return out
+
+
+# ---------------------------------------------------------------- 主流程
+
+def write_if_changed(path: Path, data: bytes, changed: list):
+    if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == hashlib.sha256(data).hexdigest():
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    changed.append(path.relative_to(ROOT).as_posix())
+    return True
 
 
 def main() -> int:
-    items = json.loads(MANIFEST.read_text(encoding="utf-8"))["items"]
-    changed, failed, unchanged = [], [], 0
+    skip = set()
+    for a in sys.argv[1:]:
+        if a.startswith("--skip="):
+            skip = {x.strip() for x in a.split("=", 1)[1].split(",") if x.strip()}
 
+    changed, failed = [], []
+    items = json.loads(MANIFEST.read_text(encoding="utf-8"))["items"]
+
+    # ---- 阶段 1：插件本体
+    plugins = {}   # path -> bytes
     for it in items:
-        path = ROOT / it["path"]
         try:
             data = fetch(it["url"])
         except Exception as e:
-            failed.append((it["path"], f"下载失败: {e}"))
+            failed.append([it["path"], "plugin", f"下载失败: {e}"])
             continue
-
         if not looks_like_plugin(data):
-            failed.append((it["path"], f"内容不像插件（{len(data)}B，可能被拦截或返回 HTML）"))
+            failed.append([it["path"], "plugin", f"内容不像插件（{len(data)}B）"])
             continue
+        plugins[it["path"]] = data
+    print(f"[1/7] 插件 {len(plugins)}/{len(items)} 抓取成功")
 
-        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == hashlib.sha256(data).hexdigest():
-            unchanged += 1
+    # ---- 阶段 2：script.hub 那批「实时转换」条目，本地离线转成静态插件
+    hub_plugins = {}   # hub/<name>.plugin -> bytes
+    hub_notes = []
+    if "hub" not in skip:
+        try:
+            from hub_convert import HUB_ITEMS, build, mijia_js
+        except ImportError:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from hub_convert import HUB_ITEMS, build, mijia_js
+        for name, kind, src, note in HUB_ITEMS:
+            try:
+                text = fetch(src).decode("utf-8", "ignore")
+            except Exception as e:
+                failed.append([f"hub/{name}.plugin", "hub", f"源下载失败: {e}"])
+                continue
+            write_if_changed(ROOT / "hub" / "_source" / f"{name}{Path(src).suffix}", text.encode("utf-8"), changed)
+            js_url = None
+            if kind in ("hybrid", "jq"):
+                # 脚本本体就是源文件（hybrid）或本地生成的等价脚本（jq）
+                js_url = (BASE + f"hub/_source/{name}{Path(src).suffix}") if kind == "hybrid" \
+                    else (BASE + "hub/js/mijia_jq.js")
+            out, why = build(name, kind, text, js_url)
+            if not out:
+                failed.append([f"hub/{name}.plugin", "hub", f"转换失败: {why}"])
+                continue
+            if kind == "jq":
+                import hub_convert
+                _, rules = hub_convert.jq_to_loon(text, js_url)
+                write_if_changed(ROOT / "hub" / "js" / "mijia_jq.js", mijia_js(rules).encode("utf-8"), changed)
+            hub_plugins[f"hub/{name}.plugin"] = out.encode("utf-8")
+            hub_notes.append({"name": name, "kind": kind, "note": why, "src": src})
+        print(f"[2/7] script.hub 离线化 {len(hub_plugins)}/{len(HUB_ITEMS)}")
+
+    # ---- 阶段 3：依赖清单
+    dep_map = {}     # upstream url -> local path
+    for text in [p.decode("utf-8", "ignore") for p in plugins.values()] + \
+                [p.decode("utf-8", "ignore") for p in hub_plugins.values()]:
+        for u in collect_dep_urls(text):
+            if u.startswith(BASE):
+                continue          # 已经指向本仓的文件，不需要再镜像
+            got = dep_path(u)
+            if got:
+                dep_map[u] = got[0]
+    print(f"[2/7] 依赖条目 {len(dep_map)} 条待镜像")
+
+    # ---- 阶段 3：抓依赖（并发）
+    dep_ok, dep_bad = {}, {}
+    def _urllib_get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.read()
+
+    def grab(u):
+        """依次试 urllib → curl → jsDelivr，每一层都要内容校验通过才收。
+
+        有的链路会把拦截页/错误页以 200 返回（实测 246KB HTML 冒充 .js），
+        所以不能「拿到就算」，必须逐层校验。
+        """
+        ext = ext_of(u)
+        err = "未知错误"
+        for label, url in (("direct", u), ("curl", u), ("jsdelivr", jsdelivr(u))):
+            if not url:
+                continue
+            try:
+                data = _curl(url) if label == "curl" else _urllib_get(url)
+            except Exception as e:
+                err = f"{label}: {e}"
+                continue
+            if looks_like_asset(data, ext):
+                return u, data, None
+            err = f"{label}: 内容异常（{len(data)}B）"
+        return u, None, err
+
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for u, data, err in ex.map(grab, sorted(dep_map)):
+            if err:
+                dep_bad[u] = err
+            else:
+                dep_ok[u] = data
+                write_if_changed(ROOT / dep_map[u], data, changed)
+
+    # raw.githubusercontent 在并发高时会返回错误页（实测 246KB HTML 冒充 .js），
+    # 失败的条目串行重试一次，多数能捡回来。
+    if dep_bad:
+        still = {}
+        for i, u in enumerate(sorted(dep_bad)):
+            time.sleep(1.0 + 0.2 * (i % 3))
+            _, data, err = grab(u)
+            if data:
+                dep_ok[u] = data
+                write_if_changed(ROOT / dep_map[u], data, changed)
+            else:
+                still[u] = dep_bad[u]
+        for u, err in still.items():
+            failed.append([dep_map[u], "dep", err])
+        dep_bad = still
+    print(f"[3/7] 依赖已镜像 {len(dep_ok)} / 失败 {len(dep_bad)}")
+
+    # ---- 阶段 3.5：再扫一层（JS 里引用别的 raw 文件，只备份不改写）
+    deep = {}
+    for u, data in dep_ok.items():
+        if ext_of(u) not in ("js", "jq"):
             continue
+        for inner in collect_dep_urls(data.decode("utf-8", "ignore")):
+            if inner in dep_map:
+                continue
+            got = dep_path(inner)
+            if got:
+                deep[inner] = got[0]
+    deep_ok = 0
+    if deep:
+        def grab2(u):
+            try:
+                data = fetch(u)
+                return u, (data if looks_like_asset(data, ext_of(u)) else None)
+            except Exception:
+                return u, None
+        with ThreadPoolExecutor(WORKERS) as ex:
+            for u, data in ex.map(grab2, sorted(deep)):
+                if data:
+                    deep_ok += 1
+                    write_if_changed(ROOT / deep[u], data, changed)
+    print(f"[4/7] JS 内二级引用 {deep_ok}/{len(deep)} 已备份（不改写）")
 
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        changed.append(it["path"])
-        time.sleep(0.05)
+    # ---- 阶段 5：改写插件里的上游 URL → 本仓直链（含 hub 转换出来的插件）
+    def rewrite(data):
+        text = data.decode("utf-8", "ignore")
+        new = text
+        for u, local in dep_map.items():
+            if u not in dep_ok:
+                continue
+            _, _, query = u.split("#")[0].partition("?")
+            target = BASE + local + (("?" + query) if query else "")
+            new = new.replace(u, target)
+        return new.encode("utf-8") if new != text else data
 
-    print(f"更新 {len(changed)} / 未变 {unchanged} / 失败 {len(failed)}")
-    for p in changed:
+    for path, data in plugins.items():
+        write_if_changed(ROOT / path, rewrite(data), changed)
+    for path, data in hub_plugins.items():
+        write_if_changed(ROOT / path, rewrite(data), changed)
+    print("[5/7] 插件已写入（含依赖改写）")
+
+    # ---- 阶段 6：可莉全量仓库
+    tree = []
+    if "kelee" in skip:
+        print("[6/7] 跳过可莉全量备份（--skip=kelee）")
+        tree = json.loads(KEFULL_TREE.read_text(encoding="utf-8")) if KEFULL_TREE.exists() else []
+    else:
+      try:
+        api = f"https://api.github.com/repos/{KEFULL_SRC}/git/trees/{KEFULL_BRANCH}?recursive=1"
+        token = __import__("os").environ.get("GITHUB_TOKEN") or __import__("os").environ.get("GH_TOKEN")
+        hdrs = {"User-Agent": UA, "Accept": "application/vnd.github+json"}
+        if token:
+            hdrs["Authorization"] = f"Bearer {token}"
+        req = urllib.request.Request(api, headers=hdrs)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            d = json.loads(r.read())
+        tree = [x["path"] for x in d.get("tree", []) if x["type"] == "blob"]
+        print(f"[6/7] 可莉仓库文件树：{len(tree)} 个文件（API 实时获取）")
+      except Exception as e:
+        if KEFULL_TREE.exists():
+            tree = json.loads(KEFULL_TREE.read_text(encoding="utf-8"))
+            print(f"[6/7] 文件树 API 失败（{e}），用仓内缓存 {len(tree)} 条")
+        else:
+            failed.append(["kelee-full", "tree", f"文件树获取失败: {e}"])
+
+    if tree and "kelee" not in skip:
+        tree = [p for p in tree if ext_of(p) in ("lpx", "js", "jq", "json", "md", "png", "txt")]
+        KEFULL_TREE.write_text(json.dumps(tree, ensure_ascii=False, indent=1), encoding="utf-8")
+
+        def grabk(p):
+            url = f"https://raw.githubusercontent.com/{KEFULL_SRC}/{KEFULL_BRANCH}/{p}"
+            try:
+                return p, fetch(url)
+            except Exception as e:
+                return p, None
+
+        kok = 0
+        with ThreadPoolExecutor(WORKERS) as ex:
+            for p, data in ex.map(grabk, tree):
+                if not data:
+                    failed.append([f"{KEFULL_DIR}/{p}", "kelee", "下载失败"])
+                    continue
+                kok += 1
+                write_if_changed(ROOT / KEFULL_DIR / p, data, changed)
+        print(f"[6/7] 可莉全量备份 {kok}/{len(tree)}")
+
+    # ---- 依赖索引 & 报告
+    index = {
+        "_note": "上游 URL → 本仓路径。插件内已把这些 URL 改写为 BASE+path。",
+        "base": BASE,
+        "items": {u: dep_map[u] for u in sorted(dep_ok)},
+        "deep_only": {u: deep[u] for u in sorted(deep)},
+    }
+    DEPS_INDEX.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    REPORT.write_text(json.dumps({
+        "plugins": len(plugins),
+        "hub_static": hub_notes,
+        "deps_mirrored": len(dep_ok),
+        "deps_failed": len(dep_bad),
+        "deep_mirrored": deep_ok,
+        "kelee_files": len(tree),
+        "failed": failed,
+        "changed": len(changed),
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    print(f"更新 {len(changed)} 个文件 / 失败 {len(failed)} 条")
+    for p in changed[:20]:
         print("  +", p)
-    for p, why in failed:
-        print("  !", p, "->", why)
+    if len(changed) > 20:
+        print(f"  ... 另有 {len(changed)-20} 个")
+    for p, kind, why in failed[:25]:
+        print("  !", kind, p, "->", why)
 
     if changed:
         (ROOT / ".changed").write_text("\n".join(changed), encoding="utf-8")

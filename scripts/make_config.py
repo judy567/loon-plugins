@@ -16,6 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_manifest import normalize  # noqa: E402
+from hub_convert import EXTRA_SOURCES, HUB_ITEMS  # noqa: E402
+
+# 原来由 script.hub 服务端实时转换的条目：按源地址反查本地离线化后的静态插件
+HUB_BY_SOURCE = {src: f"hub/{name}.plugin" for name, _kind, src, _note in HUB_ITEMS}
+HUB_BY_SOURCE.update({src: f"hub/{name}.plugin" for src, name in EXTRA_SOURCES.items()})
 
 
 def main() -> None:
@@ -29,13 +34,21 @@ def main() -> None:
     url2path = {it["url"]: it["path"] for it in manifest["items"]}
     base = f"https://raw.githubusercontent.com/{user}/loon-plugins/main/"
 
-    lines, mapped, kept = [], 0, 0
+    lines, mapped, kept, hub = [], 0, 0, 0
     for ln in src.read_text(encoding="utf-8").splitlines():
         if not ln.startswith("http"):
             lines.append(ln)
             continue
         url, _, rest = ln.partition(",")
-        norm = normalize(url.strip())
+        url = url.strip()
+        # ① script.hub 实时转换条目 → 本仓离线化静态插件
+        m = re.search(r"/_start_/(https?://.+?)/_end_/", url)
+        if m and m.group(1) in HUB_BY_SOURCE:
+            lines.append(base + HUB_BY_SOURCE[m.group(1)] + ("," + rest if rest else ""))
+            hub += 1
+            continue
+        # ② 普通插件源
+        norm = normalize(url)
         if norm in url2path:
             lines.append(base + url2path[norm] + ("," + rest if rest else ""))
             mapped += 1
@@ -44,7 +57,7 @@ def main() -> None:
             kept += 1
 
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(f"已指向自己的仓: {mapped} 条 | 保留原链: {kept} 条 -> {out_path.name}")
+    print(f"已指向自己的仓: {mapped} 条 | script.hub 离线化: {hub} 条 | 保留原链: {kept} 条 -> {out_path.name}")
 
 
 if __name__ == "__main__":

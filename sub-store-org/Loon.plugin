@@ -3,7 +3,7 @@
 #!openUrl=https://sub.store
 #!author=Peng-YM
 #!homepage=https://github.com/sub-store-org/Sub-Store
-#!icon=https://raw.githubusercontent.com/58xinian/icon/master/Sub-Store1.png
+#!icon=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/58xinian/icon/master/Sub-Store1.png
 
 [Argument]
 cron=input, "55 23 * * *", tag=定时参数, desc=这里需要输入符合CRON表达式的参数
@@ -18,7 +18,7 @@ DOMAIN,sub-store.vercel.app,PROXY
 hostname=sub.store
 
 [Script]
-http-request ^https?:\/\/sub\.store\/((download)|api\/(preview|sync|(utils\/node-info))) script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-1.min.js, requires-body=true,max-size=-1, timeout=900, tag=Sub-Store Core, argument=[{cors}]
-http-request ^https?:\/\/sub\.store script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/sub-store-0.min.js, requires-body=true,max-size=-1, timeout=900, tag=Sub-Store Simple, argument=[{cors}]
+http-request ^https?:\/\/sub\.store\/((download)|api\/(preview|sync|(utils\/node-info))) script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/sub-store-org/Sub-Store/release/latest/sub-store-1.min.js, requires-body=true,max-size=-1, timeout=900, tag=Sub-Store Core, argument=[{cors}]
+http-request ^https?:\/\/sub\.store script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/sub-store-org/Sub-Store/release/latest/sub-store-0.min.js, requires-body=true,max-size=-1, timeout=900, tag=Sub-Store Simple, argument=[{cors}]
 
-cron {cron} script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/cron-sync-artifacts.min.js, timeout=900, tag=Sub-Store Sync, argument=[{sync_success_notify},{cors}]
+cron {cron} script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/sub-store-org/Sub-Store/release/latest/cron-sync-artifacts.min.js, timeout=900, tag=Sub-Store Sync, argument=[{sync_success_notify},{cors}]

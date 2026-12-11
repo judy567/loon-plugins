@@ -3,7 +3,7 @@
 #!author=Salem
 #!homepage=https://github.com/salem-2007/apple-cert-block
 #!openUrl=https://t.me/LKm0907
-#!icon=https://cdn.jsdelivr.net/gh/salem-2007/apple-cert-block@main/icon.png
+#!icon=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/salem-2007/apple-cert-block/main/icon.png
 #!tag=Apple,Certificate,AntiRevoke
 #!loon_version=3.2.0
 #!system=iOS,iPadOS

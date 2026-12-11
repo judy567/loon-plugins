@@ -1,0 +1,16 @@
+#!name = YouTube Enhance
+#!desc = Block ads. Enable background play, PiP, up to 4x speed and On-the-go controls.\nBased on Maasea's code (Apache-2.0). （由上游 Surge 模块转换）
+#!category = gholts
+#!loon_version = 3.2.1
+
+[Script]
+http-request ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/request.js,, requires-body=false, max-size=-1, timeout=60
+http-response ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/response.js, requires-body=true, max-size=8388608, timeout=60
+http-response ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:config|log_event)(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/key.js,, requires-body=true, max-size=4194304, timeout=60
+http-response ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/ump.js, requires-body=true, max-size=8388608, timeout=60
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(?!(?!.*[?&](?:rn|ack)=)(?=.*[?&]owc=(?:1|yes)(?:&|$))(?=.*[?&]pai=0(?:&|$)).*[?&]pvi=0(?:&|$))(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/request.js, requires-body=true, max-size=1048576, timeout=60
+http-request ^https?:\/\/[\w-]+\.googlevideo\.com\/videoplayback(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/request.js, requires-body=true, max-size=1048576, timeout=60
+http-request ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$, script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/gholts/surge/main/scripts/youtube/request.js,, requires-body=false, max-size=-1, timeout=60
+
+[MITM]
+hostname = *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com

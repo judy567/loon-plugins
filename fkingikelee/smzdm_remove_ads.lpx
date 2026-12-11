@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/smzdm.png
+#!icon=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/luestr/IconResource/main/App_icon/120px/smzdm.png
 #!date=2026-10-02 13:57:49
 
 [Rule]
@@ -22,7 +22,7 @@ response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/update$/i then resp
 
 response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/update$/i then response.json.jq("def r: if type==\"object\" then if has(\"ad_campaign_name\") and (.ad_campaign_name|type==\"string\") and (.ad_campaign_name|test(\"\\\\S\")) then empty else . end elif type==\"array\" then map(r) else . end; .data.operation_float |= map(map(r))")
 
-response if ${url} ~= /^https:\/\/homepage-api\.smzdm\.com\/v3\/home\?/i then response.json.jq_file("https://raw.githubusercontent.com/fkingikelee/fkikelee/main/Resource/kelee/JQLang/smzdm/home_smzdm_remove_ads.jq")
+response if ${url} ~= /^https:\/\/homepage-api\.smzdm\.com\/v3\/home\?/i then response.json.jq_file("https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/fkingikelee/fkikelee/main/Resource/kelee/JQLang/smzdm/home_smzdm_remove_ads.jq")
 
 request if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/mychannel\/list$/i then reject_dict(200)
 

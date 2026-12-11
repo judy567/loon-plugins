@@ -21,14 +21,14 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: 检出
         uses: actions/checkout@v4
 
       - name: 同步上游
         run: |
-          python3 scripts/sync.py && echo "SYNC_OK=1" >> "$GITHUB_ENV" || echo "SYNC_OK=0" >> "$GITHUB_ENV"
+          python3 -u scripts/sync.py && echo "SYNC_OK=1" >> "$GITHUB_ENV" || echo "SYNC_OK=0" >> "$GITHUB_ENV"
 
       - name: 提交变更
         run: |
