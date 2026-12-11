@@ -417,11 +417,29 @@ def main() -> int:
             new = new.replace(u, target)
         return new.encode("utf-8") if new != text else data
 
+    # 写完再做一次体检：Loon 3.5 语法 → 经典语法、MITM 残条清理。
+    # 不体检的话，`if ${url} ~= /.../i then script(...)` 这种写法在旧版 Loon 里
+    # 直接加载失败，`.kuwo.` / `*.mysteel.*` 这类残条会让整行 hostname 解析失败，
+    # 两者都会表现成「插件装了但没效果」。
+    try:
+        from hub_convert import normalize_plugin
+    except ImportError:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from hub_convert import normalize_plugin
+    plugin_fix = []
+    for table in (plugins, hub_plugins):
+        for path, data in list(table.items()):
+            text = data.decode("utf-8", "ignore")
+            fixed, changes = normalize_plugin(text, path)
+            if changes:
+                table[path] = fixed.encode("utf-8")
+                plugin_fix.append({"path": path, "changes": changes})
+
     for path, data in plugins.items():
         write_if_changed(ROOT / path, rewrite(data), changed)
     for path, data in hub_plugins.items():
         write_if_changed(ROOT / path, rewrite(data), changed)
-    print("[5/7] 插件已写入（含依赖改写）")
+    print(f"[5/7] 插件已写入（含依赖改写），体检修正 {len(plugin_fix)} 个")
 
     # ---- 阶段 6：可莉全量仓库
     tree = []
@@ -469,6 +487,9 @@ def main() -> int:
         print(f"[6/7] 可莉全量备份 {kok}/{len(tree)}")
 
     # ---- 清理：分类目录里不在本次清单内的旧插件文件（上游改名/删文件后残留）
+    # 只清理「上游确实没有这个文件了」的；本次抓取失败的那几条要保留旧副本，
+    # 否则一次网络抖动就会把插件从仓库里删掉。
+    failed_paths = {p for p, _k, _w in failed}
     keep = set(plugins) | set(hub_plugins)
     removed = []
     for d in sorted(ROOT.glob("[0-9][0-9]-*")):
@@ -477,7 +498,7 @@ def main() -> int:
         for f in d.iterdir():
             if f.is_file() and f.suffix.lower() in (".lpx", ".plugin"):
                 rel = f.relative_to(ROOT).as_posix()
-                if rel not in keep:
+                if rel not in keep and rel not in failed_paths:
                     f.unlink()
                     removed.append(rel)
     if removed:
@@ -502,6 +523,7 @@ def main() -> int:
     REPORT.write_text(json.dumps({
         "plugins": len(plugins),
         "hub_static": hub_notes,
+        "plugin_fixes": plugin_fix,
         "deps_mirrored": len(dep_ok),
         "deps_failed": len(dep_bad),
         "deps_cached": len(dep_cached),

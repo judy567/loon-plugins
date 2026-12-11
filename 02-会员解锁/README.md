@@ -8,7 +8,7 @@
 |---|---|---|---|
 | **BDYY 解锁+下载** | 会员调试 + 去广告 + 下载歌曲(珍藏下载支持付费专辑导出文件) + 付费专辑解锁 | [`bdyy.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/bdyy.lpx) | `Tartarus2014` |
 | **iTunes**<br><sub>插件设置里可切换三套原作者脚本</sub> | iTunes系列解锁合集，在设置中选择需要使用的原作者脚本以使用此插件。 | [`iTunes.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/iTunes.plugin) | `jams9488` |
-| **KWYY 解锁**<br><sub>⚠️ 脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开</sub> | （由上游内嵌 QX 规则转换） | [`kuwo.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/kuwo.plugin) | 本地转换 |
+| **KWYY 解锁**<br><sub>已换成 WeiGiegie 版脚本（本地改写，不联网、不需要 BoxJS 授权）</sub> | （由上游内嵌 QX 规则转换） | [`kuwo.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/kuwo.plugin) | 本地转换 |
 | **MGSP 解锁会员** | （由上游 QX 重写转换） | [`migu_vip_share.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/migu_vip_share.plugin) | 本地转换 |
 | **MGTV 解锁+去广告**<br><sub>含去广告，与 `01-去广告/MangoTV_remove_ads.lpx` 重叠，**只开一条**</sub> | 解锁 MGTV 会员，提升画质，移除广告，页面优化。 | [`MangoTV-VIP.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/MangoTV-VIP.lpx) | `may3rr` |
 | **MGTV 解锁会员**<br><sub>仅解锁会员，可与去广告插件共存；是本地转换版</sub> | （由上游 QX 重写转换） | [`mgtv_vip.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/mgtv_vip.plugin) | 本地转换 |

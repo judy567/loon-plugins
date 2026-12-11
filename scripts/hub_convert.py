@@ -39,7 +39,7 @@ HUB_ITEMS = [
      "https://raw.githubusercontent.com/ddgksf2013/Scripts/master/pixivAds.js",
      "JS 内嵌 QX 规则 → Loon"),
     ("kuwo", "hybrid",
-     "https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js",
+     "https://raw.githubusercontent.com/WeiGiegie/666/main/kuwo.js",
      "JS 内嵌 QX 规则 → Loon"),
     ("ximalaya", "hybrid",
      "https://raw.githubusercontent.com/WeiGiegie/666/main/ximalaya.js",
@@ -84,11 +84,48 @@ def _header(meta, extra=""):
     return lines
 
 
+_HOST_CHARS = re.compile(r"^[A-Za-z0-9_.*?-]+$")
+_IPV4_RE = re.compile(r"^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$")
+
+
+def mitm_ok(host: str) -> bool:
+    """MITM hostname 条目是否「结构上可能成立」。
+
+    Loon 的 hostname 支持 glob（`*.a.com`、`upos-*-mirror.a.com` 都合法），所以
+    这里只排掉结构性错误：空条目、首尾点、连续点、被截断的 IP（`39.156.12.`）、
+    带端口的写法（`x.com:443` 去掉端口后判断）、以及含非法字符的乱码。
+
+    上游尤其可莉那批 [MITM] 里混着 `.kuwo.`、`39.156.12.:443` 这类残条。它们
+    匹配不到任何请求，却可能让 Loon 对整行 hostname 的解析出问题，MITM 一断，
+    脚本就永不触发——表现就是「插件装了没反应」。
+    """
+    h = host.strip()
+    if not h:
+        return False
+    if h.upper().startswith("%APPEND%"):
+        h = h[8:].strip()
+    if h.count(":") == 1 and h.rsplit(":", 1)[1].strip().isdigit():
+        h = h.rsplit(":", 1)[0]
+    if not h or h.startswith(".") or h.endswith(".") or ".." in h:
+        return False
+    if not _HOST_CHARS.match(h):
+        return False
+    if re.fullmatch(r"[\d.]+\.?", h):            # 纯数字点分：必须是完整 IPv4
+        return bool(_IPV4_RE.fullmatch(h))
+    return "." in h or h == "localhost"
+
+
 def _mitm(hosts):
     seen, out = set(), []
-    for h in hosts:
-        h = h.strip().lstrip("%APPEND%").strip()
-        if h and h not in seen:
+    for raw in hosts:
+        h = raw.strip()
+        if h.upper().startswith("%APPEND%"):
+            h = h[8:].strip()
+        if not mitm_ok(h):
+            continue
+        if h.count(":") == 1:
+            h = h.rsplit(":", 1)[0]
+        if h not in seen:
             seen.add(h)
             out.append(h)
     return out
@@ -328,3 +365,50 @@ def mijia_js(rules):
 EXTRA_SOURCES = {
     "https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule": "JDPure",
 }
+
+
+# ---------------------------------------------------------------- 插件体检
+
+# 个别插件清理完残条后需要补回真正有用的域名（残条写法不合法，但意图是这些域）
+MITM_ADD = {
+    "02-会员解锁/bdyy.lpx": ["*.l.qq.com"],
+}
+
+
+def normalize_plugin(text: str, path: str = ""):
+    """插件体检：清掉会让 MITM 整行失效的 hostname 残条。
+
+    上游（尤其是可莉那批）的 [MITM] 里常混进 `.kuwo.`、`39.156.12.:443`、
+    `*.mysteel.*`、`51*.com`、`114.80.99.*` 这类残条——它们不匹配任何请求，
+    更麻烦的是 Loon 解析 hostname 时遇到非法项，容易整行不生效，MITM 一断，
+    脚本就永远不触发，表现正是「插件装了没反应」。
+
+    这里只做减法：删掉非法条目、去掉域名后面的端口。规则、脚本、语法一律不动
+    （可莉那批插件本身依赖 Loon 3.5 的 if/then 写法，改了反而加载不了）。
+
+    返回 (新文本, 变更说明列表)。
+    """
+    changes = []
+    out = []
+    section = None
+    for raw in text.splitlines():
+        s = raw.strip()
+        if s.startswith("[") and s.endswith("]"):
+            section = s.lower()
+            out.append(raw)
+            continue
+        if section == "[mitm]" and s.lower().startswith("hostname") and "=" in s:
+            hosts = [h for h in s.split("=", 1)[1].split(",")]
+            keep = _mitm(hosts)
+            dropped = [h.strip() for h in hosts if h.strip() and h.strip() not in keep
+                       and not (h.strip().count(":") == 1 and h.strip().rsplit(":", 1)[0] in keep)]
+            extra = [h for h in MITM_ADD.get(path, []) if h not in keep]
+            keep += extra
+            out.append("hostname = " + ", ".join(keep))
+            if dropped:
+                changes.append(f"MITM 清理 {len(dropped)} 条非法/无效：{', '.join(dropped[:8])}")
+            if extra:
+                changes.append(f"MITM 补回 {', '.join(extra)}")
+            continue
+        out.append(raw)
+    return "\n".join(out), changes

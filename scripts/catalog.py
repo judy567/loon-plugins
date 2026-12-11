@@ -135,7 +135,7 @@ NOTES = {
     "fkingikelee/MangoTV_remove_ads.lpx": "与 `02-会员解锁/MangoTV-VIP.lpx`、`02-会员解锁/mgtv_vip.plugin` 功能重叠，**只开一条**",
     "may3rr/MangoTV.lpx": "含去广告，与 `01-去广告/MangoTV_remove_ads.lpx` 重叠，**只开一条**",
     "hub/mgtv_vip": "仅解锁会员，可与去广告插件共存；是本地转换版",
-    "hub/kuwo": "⚠️ 脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开",
+    "hub/kuwo": "已换成 WeiGiegie 版脚本（本地改写，不联网、不需要 BoxJS 授权）",
     "hub/ximalaya": "脚本经过混淆，建议先小范围试；与 `01-去广告/Himalaya_remove_ads.lpx` 二选一",
     "chaoscard/Pixiv.lpx": "与同目录 `pixivAds.plugin` 目标相同，**只开一条**",
     "hub/pixivAds": "与 `01-去广告/Pixiv.lpx` 目标相同，**只开一条**",

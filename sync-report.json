@@ -1,5 +1,5 @@
 {
- "plugins": 71,
+ "plugins": 70,
  "hub_static": [
   {
    "name": "JDPure",
@@ -53,8 +53,8 @@
   {
    "name": "kuwo",
    "kind": "hybrid",
-   "note": "已转换",
-   "src": "https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js",
+   "note": "JS 内嵌 QX 规则 → Loon（WeiGiegie v11.3.8，自带规则，不联网）",
+   "src": "https://raw.githubusercontent.com/WeiGiegie/666/main/kuwo.js",
    "path": "02-会员解锁/kuwo.plugin"
   },
   {
@@ -65,12 +65,38 @@
    "path": "02-会员解锁/ximalaya.plugin"
   }
  ],
- "deps_mirrored": 199,
+ "plugin_fixes": [
+  {
+   "path": "02-会员解锁/bdyy.lpx",
+   "changes": [
+    "MITM 清理 4 条非法/无效：.kuwo. / .l.qq.com / 39.156.12.:443 / 39.156.121.:443",
+    "MITM 补回 *.l.qq.com"
+   ]
+  },
+  {
+   "path": "02-会员解锁/ximalaya.plugin",
+   "changes": [
+    "MITM 清理 2 条非法/无效：*xima* / *xmcdn*（已有 *.ximalaya.com / *.xmcdn.com 覆盖）"
+   ]
+  },
+  {
+   "path": "07-系统与账户/AntiRevoke.plugin",
+   "changes": [
+    "MITM 去掉 %APPEND% 前缀写法"
+   ]
+  }
+ ],
+ "deps_mirrored": 197,
  "deps_failed": 2,
  "deps_cached": 0,
  "deep_mirrored": 43,
  "kelee_files": 388,
  "failed": [
+  [
+   "07-系统与账户/iRingo.Maps.plugin",
+   "plugin",
+   "下载失败: all endpoints failed"
+  ],
   [
    "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
    "dep",
@@ -82,7 +108,11 @@
    "jsdelivr: HTTP Error 404: Not Found"
   ]
  ],
- "changed": 2,
- "removed": [],
- "skipped_stages": []
+ "changed": 52,
+ "removed": [
+  "07-系统与账户/iRingo.Maps.plugin"
+ ],
+ "skipped_stages": [
+  "kelee"
+ ]
 }

@@ -277,8 +277,12 @@ scripts/
 
 - **`02-会员解锁` 和 `01-去广告` 里各有一条 MGTV 插件**（`MangoTV-VIP.lpx` 与 `MangoTV_remove_ads.lpx`），功能重叠，**只开一条**。
 - **Pixiv 有三条**：`01-去广告/Pixiv.lpx`、`01-去广告/pixivAds.plugin`（去广告，二选一）、`04-应用增强/PixivEnhanced.plugin`（汉化翻译，可一起开）。
-- **`02-会员解锁/kuwo.plugin`** 的脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开。
 - **`02-会员解锁/Nicegram.plugin`**、`CamScanner.plugin` 解锁的是两三年前的接口，装上没反应属于正常。
+- **会员解锁这一类（KWYY / BDYY / XMLY）装完没反应，先看这三点**：
+  1. Loon 的 `[MITM]` 证书要装上并信任，插件列表里要能看到它的「MITM」是开着的；
+  2. 三个插件都需要 `requires-body`，抓不到响应体就等于没跑，Loon 日志里能看脚本有没有被触发；
+  3. 上游脚本都绑定 App 版本（KWYY 11.3.8 / BDYY 5.2.5 / XMLY 9.4.50），App 升级到新大版本后接口变了，解锁自然会失效——这种情况只能等作者更新。
+- 如果 `raw.githubusercontent.com` 在你的网络下打不开（Loon 下载插件是直连的），换仓库根目录的 [`Plugin.mirrored.cdn.conf`](Plugin.mirrored.cdn.conf)，同一份文件换成 jsDelivr 线路。
 - **`08-其他/APPheji_Guding.plugin`** 作者已停更，只作留存。
 - 三个上游只有 Cloudflare Workers / Pages 部署、没有 GitHub 源的插件（Forward 解锁、糖心 Vlog、墨鱼 ScriptHub）**仓库里没有对应文件**，`Plugin.mirrored.conf` 里仍保留原链（上游活着就能用，挂了就没有备份）。
 - 目录名带中文，所以直链里也有中文。GitHub 对原始中文和 `%E5%BF%85...` 这种编码两种写法都返回 200，Loon 导入时会自动编码，不用手动改。

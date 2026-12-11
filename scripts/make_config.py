@@ -33,7 +33,7 @@ HUB_BY_SOURCE.update({src: hub_path(name) for src, name in EXTRA_SOURCES.items()
 def main() -> None:
     pos = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not pos:
-        sys.exit("用法: python3 scripts/make_config.py <GitHub用户名> [输出文件] [--urlencode]")
+        sys.exit("用法: python3 scripts/make_config.py <GitHub用户名> [输出文件] [--urlencode] [--cdn]")
     user = pos[0]
     out_path = Path(pos[1]) if len(pos) > 1 else ROOT / "Plugin.mirrored.conf"
 
@@ -50,7 +50,11 @@ def main() -> None:
     src = Path(pos[2]) if len(pos) > 2 else Path(r"C:\Users\22769\Downloads\chajian.txt")
     manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     url2path = {it["url"]: it["path"] for it in manifest["items"]}
-    base = f"https://raw.githubusercontent.com/{user}/loon-plugins/main/"
+    raw_base = f"https://raw.githubusercontent.com/{user}/loon-plugins/main/"
+    base = raw_base
+    if "--cdn" in sys.argv:
+        # raw.githubusercontent.com 在国内常被 DNS 污染；jsDelivr 走同一份仓库内容
+        base = f"https://cdn.jsdelivr.net/gh/{user}/loon-plugins@main/"
 
     lines, mapped, kept, hub = [], 0, 0, 0
     for ln in src.read_text(encoding="utf-8").splitlines():
@@ -69,6 +73,10 @@ def main() -> None:
         norm = normalize(url)
         if norm in url2path:
             lines.append(base + enc(url2path[norm]) + ("," + rest if rest else ""))
+            mapped += 1
+        elif url.startswith(raw_base):
+            # 输入本身就是本仓的 conf（比如拿 Plugin.mirrored.conf 再生成 CDN 版）：换前缀即可
+            lines.append(base + enc(url[len(raw_base):]) + ("," + rest if rest else ""))
             mapped += 1
         else:
             lines.append(ln)
