@@ -3,7 +3,7 @@
 #!openUrl=http://boxjs.com
 #!author=chavyleung
 #!homepage=https://chavyleung.gitbook.io/boxjs/
-#!icon=https://raw.githubusercontent.com/chavyleung/scripts/master/box/icons/BoxJs.png
+#!icon=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/chavyleung/scripts/master/box/icons/BoxJs.png
 
 [Rule]
 DOMAIN-SUFFIX,jsdelivr.net,PROXY

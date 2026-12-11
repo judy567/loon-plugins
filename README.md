@@ -47,11 +47,13 @@ python3 scripts/make_config.py <你的GitHub用户名> Plugin.mirrored.conf
 
 ## 当前状态
 
-- 清单 83 条插件 → 镜像 **71** 条，保留原链 **12** 条
+- 清单 83 条插件 → 指向本仓 **80** 条（71 条镜像 + 9 条 script.hub 离线化），保留原链 **3** 条
 - 71 条自建仓直链已逐条实测，**71/71 HTTP 200 且内容含 `#!` 头**
 - 可莉（kelee.one）那 44 条全部落在 `fkingikelee/` 目录，与原文件名一致
-- 保留原链的原因：9 条是 script.hub 的**实时转换产物**（服务端把 sgmodule/snippet 转成
-  plugin，无法静态镜像）；3 条上游本身已无 GitHub 源（见 `sources.json` 的 `unmirrorable`）
+- 保留原链的 3 条：`txscript.pages.dev`、`mock.forward1.workers.dev`、`ddgksf2013.top/module`
+  路径，上游本身没有可用的 GitHub 源（见 `sources.json` 的 `unmirrorable`）
+- 依赖镜像 **200/203**：`_deps/` 下 246 个文件（JS / jq / 图标 / release 资产），
+  插件内 `script-path=` 与 `#!icon=` 全部改写为本仓直链，全仓 0 条指向缺失文件
 
 ## 需要知道的几件事
 

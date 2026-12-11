@@ -2,7 +2,7 @@
 #!desc=解锁扫描全能王
 #!homepage=https://yfamily.ml
 #!author=NobyDa
-#!icon=https://raw.githubusercontent.com/deezertidal/private/main/icons/cs.png
+#!icon=https://raw.githubusercontent.com/judy567/loon-plugins/main/_deps/deezertidal/private/main/icons/cs.png
 
 [Mitm]
 hostname =ap*.intsig.net

@@ -56,15 +56,35 @@
    "src": "https://raw.githubusercontent.com/WeiGiegie/666/main/ximalaya.js"
   }
  ],
- "deps_mirrored": 138,
- "deps_failed": 1,
- "deep_mirrored": 44,
+ "deps_mirrored": 196,
+ "deps_failed": 5,
+ "deep_mirrored": 42,
  "kelee_files": 388,
  "failed": [
   [
    "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
    "dep",
    "curl: 内容异常（14B）"
+  ],
+  [
+   "_deps/DualSubs/Universal/release/latest/External.Lyrics.response.bundle.js",
+   "dep",
+   "curl: curl 失败: b'curl: (7) CONNECT tunnel failed, response 502\\r\\n'"
+  ],
+  [
+   "_deps/NSNanoCat/PreferencePanes/release/v1.3.1/api.js",
+   "dep",
+   "curl: curl 失败: b'curl: (7) CONNECT tunnel failed, response 502\\r\\n'"
+  ],
+  [
+   "_deps/NSRingo/GeoServices/release/v4.6.1/response.bundle.js",
+   "dep",
+   "curl: curl 失败: b'curl: (7) CONNECT tunnel failed, response 502\\r\\n'"
+  ],
+  [
+   "_deps/sooyaaabo/Loon/main/Icon/App-Icon/iTunes.png",
+   "dep",
+   "jsdelivr: HTTP Error 404: Not Found"
   ]
  ],
  "changed": 64

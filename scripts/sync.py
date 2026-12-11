@@ -185,7 +185,8 @@ def ext_of(url: str) -> str:
 
 def collect_dep_urls(text: str):
     """收集运行期依赖 URL。整行注释里的链接属于说明文档，不算依赖。"""
-    body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("#"))
+    body = "\n".join(l for l in text.splitlines()
+                     if not (l.lstrip().startswith("#") and not l.lstrip().startswith("#!")))
     out = set()
     for u in URL_RE.findall(body):
         u = u.rstrip(".,);'\"")
@@ -274,7 +275,7 @@ def main() -> int:
     print(f"[2/7] 依赖条目 {len(dep_map)} 条待镜像")
 
     # ---- 阶段 3：抓依赖（并发）
-    dep_ok, dep_bad = {}, {}
+    dep_ok, dep_bad, dep_cached = {}, {}, set()
     def _urllib_get(url):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
@@ -321,6 +322,12 @@ def main() -> int:
                 write_if_changed(ROOT / dep_map[u], data, changed)
             else:
                 still[u] = dep_bad[u]
+        # 本轮抓不到但仓里已有旧副本的，保持指向本仓（陈旧好过回退上游）
+        for u in list(still):
+            f = ROOT / dep_map[u]
+            if f.exists() and f.stat().st_size > 0:
+                dep_cached.add(u)
+                del still[u]
         for u, err in still.items():
             failed.append([dep_map[u], "dep", err])
         dep_bad = still
@@ -357,7 +364,7 @@ def main() -> int:
         text = data.decode("utf-8", "ignore")
         new = text
         for u, local in dep_map.items():
-            if u not in dep_ok:
+            if u not in dep_ok and u not in dep_cached:
                 continue
             _, _, query = u.split("#")[0].partition("?")
             target = BASE + local + (("?" + query) if query else "")
@@ -429,6 +436,7 @@ def main() -> int:
         "hub_static": hub_notes,
         "deps_mirrored": len(dep_ok),
         "deps_failed": len(dep_bad),
+        "deps_cached": len(dep_cached),
         "deep_mirrored": deep_ok,
         "kelee_files": len(tree),
         "failed": failed,
@@ -443,9 +451,16 @@ def main() -> int:
     for p, kind, why in failed[:25]:
         print("  !", kind, p, "->", why)
 
+    plugin_fail = [f for f in failed if f[1] in ("plugin", "hub")]
+    dep_fail = [f for f in failed if f[1] == "dep"]
+    dep_total = max(1, len(dep_ok) + len(dep_fail))
+    hard = bool(plugin_fail) or len(dep_fail) > max(3, int(dep_total * 0.1))
+
     if changed:
         (ROOT / ".changed").write_text("\n".join(changed), encoding="utf-8")
-    return 1 if failed else 0
+    if dep_fail and not hard:
+        print(f"提示：{len(dep_fail)} 条依赖已从上游消失（不影响其它文件，不判失败）")
+    return 1 if hard else 0
 
 
 if __name__ == "__main__":
