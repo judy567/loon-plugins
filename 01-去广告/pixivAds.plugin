@@ -1,0 +1,9 @@
+#!name = Pixiv 去广告
+#!desc = （由上游内嵌 QX 规则转换）
+#!loon_version = 3.2.1
+
+[Script]
+http-response ^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token), script-path=https://raw.githubusercontent.com/judy567/loon-plugins/main/_hub/_source/pixivAds.js, requires-body=true, max-size=-1, timeout=60
+
+[MITM]
+hostname = oauth.secure.pixiv.net

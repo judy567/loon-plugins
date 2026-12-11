@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""从 chajian.txt 生成 sources.json —— 记录「目标路径 ← 上游 URL」的对应关系。
+"""从 chajian.txt 生成 sources.json —— 记录「分类目录内路径 ← 上游 URL」的对应关系。
+
+每条记录三个字段：
+  src   上游身份 `<owner>/<文件名>`，用于追溯来源、给 _deps 定位，也是 catalog 的分类键
+  path  本仓内的实际路径 `<分类目录>/<文件名>`，Loon 订阅用的就是它
+  url   上游地址
 
 只处理能直接抓到文件的源：
   - raw.githubusercontent.com
@@ -10,6 +15,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog import RENAME, dir_of  # noqa: E402
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r"C:\Users\22769\Downloads\chajian.txt")
 OUT = Path(__file__).resolve().parent.parent / "sources.json"
@@ -92,16 +100,22 @@ def main() -> None:
             skipped.append({"url": url, "reason": "非 GitHub 直链"})
             continue
 
-        base, _, name = dest.rpartition("/")
-        candidate, n = dest, 2
-        while candidate in used:
-            candidate = f"{base}/{n}-{name}"
+        src = dest                      # <owner>/<文件名>
+        cat = dir_of(src)               # 按用途归到某个分类目录
+        name = RENAME.get(src, src.rsplit("/", 1)[-1])
+        path = f"{cat}/{name}"
+        # 同一分类里出现同名文件时，用 owner 前缀区分，绝不覆盖
+        owner = src.split("/", 1)[0]
+        candidate, n = path, 2
+        while candidate.lower() in used:
+            base, _, fn = path.rpartition("/")
+            candidate = f"{base}/{owner}-{fn}" if n == 2 else f"{base}/{owner}{n}-{fn}"
             n += 1
-        used.add(candidate)
-        items.append({"path": candidate, "url": url})
+        used.add(candidate.lower())
+        items.append({"src": src, "path": candidate, "url": url})
 
     OUT.write_text(json.dumps({
-        "_note": "path 是仓库内相对路径，url 是上游地址。scripts/sync.py 按此清单拉取。",
+        "_note": "path 是仓库内相对路径（按用途分类），src 是上游身份，url 是上游地址。",
         "items": sorted(items, key=lambda x: x["path"].lower()),
         "skipped": skipped,
         "unmirrorable": unmirrorable,

@@ -38,7 +38,10 @@ BASE = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/"
 
 KEFULL_SRC = "fkingikelee/fkikelee"
 KEFULL_BRANCH = "main"
-KEFULL_DIR = "kelee-full"
+KEFULL_DIR = "_archive/kelee-full"
+
+sys.path.insert(0, str(ROOT / "scripts"))
+from catalog import dir_of  # noqa: E402
 
 UA = "loon-plugins-sync/2.0 (+https://github.com)"
 TIMEOUT = 30
@@ -178,6 +181,16 @@ def dep_path(url: str):
     return None
 
 
+def hub_dest(name: str, suffix: str = ".plugin") -> str:
+    """hub 离线转换出来的插件，同样按用途归到分类目录。"""
+    return f"{dir_of('hub/' + name)}/{name}{suffix}"
+
+
+def hub_src_dest(name: str, suffix: str) -> str:
+    """转换过程的中间产物（上游原文、生成的等价脚本）放 _hub/，不进分类目录。"""
+    return f"_hub/_source/{name}{suffix}"
+
+
 def ext_of(url: str) -> str:
     tail = url.split("?")[0].split("#")[0].rsplit("/", 1)[-1]
     return tail.rsplit(".", 1)[-1].lower() if "." in tail else ""
@@ -218,10 +231,16 @@ def main() -> int:
     # ---- 阶段 1：插件本体
     plugins = {}   # path -> bytes
     for it in items:
-        try:
-            data = fetch(it["url"])
-        except Exception as e:
-            failed.append([it["path"], "plugin", f"下载失败: {e}"])
+        data = None
+        for attempt in range(3):
+            try:
+                data = fetch(it["url"])
+                break
+            except Exception as e:
+                err = e
+                time.sleep(1.0 + attempt)
+        if data is None:
+            failed.append([it["path"], "plugin", f"下载失败: {err}"])
             continue
         if not looks_like_plugin(data):
             failed.append([it["path"], "plugin", f"内容不像插件（{len(data)}B）"])
@@ -242,24 +261,24 @@ def main() -> int:
             try:
                 text = fetch(src).decode("utf-8", "ignore")
             except Exception as e:
-                failed.append([f"hub/{name}.plugin", "hub", f"源下载失败: {e}"])
+                failed.append([hub_dest(name), "hub", f"源下载失败: {e}"])
                 continue
-            write_if_changed(ROOT / "hub" / "_source" / f"{name}{Path(src).suffix}", text.encode("utf-8"), changed)
+            src_dest = hub_src_dest(name, Path(src).suffix)
+            write_if_changed(ROOT / src_dest, text.encode("utf-8"), changed)
             js_url = None
             if kind in ("hybrid", "jq"):
                 # 脚本本体就是源文件（hybrid）或本地生成的等价脚本（jq）
-                js_url = (BASE + f"hub/_source/{name}{Path(src).suffix}") if kind == "hybrid" \
-                    else (BASE + "hub/js/mijia_jq.js")
+                js_url = (BASE + src_dest) if kind == "hybrid" else (BASE + "_hub/js/mijia_jq.js")
             out, why = build(name, kind, text, js_url)
             if not out:
-                failed.append([f"hub/{name}.plugin", "hub", f"转换失败: {why}"])
+                failed.append([hub_dest(name), "hub", f"转换失败: {why}"])
                 continue
             if kind == "jq":
                 import hub_convert
                 _, rules = hub_convert.jq_to_loon(text, js_url)
-                write_if_changed(ROOT / "hub" / "js" / "mijia_jq.js", mijia_js(rules).encode("utf-8"), changed)
-            hub_plugins[f"hub/{name}.plugin"] = out.encode("utf-8")
-            hub_notes.append({"name": name, "kind": kind, "note": why, "src": src})
+                write_if_changed(ROOT / "_hub" / "js" / "mijia_jq.js", mijia_js(rules).encode("utf-8"), changed)
+            hub_plugins[hub_dest(name)] = out.encode("utf-8")
+            hub_notes.append({"name": name, "kind": kind, "note": why, "src": src, "path": hub_dest(name)})
         print(f"[2/7] script.hub 离线化 {len(hub_plugins)}/{len(HUB_ITEMS)}")
 
     # ---- 阶段 3：依赖清单
@@ -276,6 +295,11 @@ def main() -> int:
 
     # ---- 阶段 3：抓依赖（并发）
     dep_ok, dep_bad, dep_cached = {}, {}, set()
+    if "deps" in skip:
+        for u, local in dep_map.items():
+            if (ROOT / local).exists() and (ROOT / local).stat().st_size > 0:
+                dep_cached.add(u)
+        print(f"[3/7] 跳过依赖抓取，复用本地 {len(dep_cached)} 条")
     def _urllib_get(url):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
@@ -302,8 +326,12 @@ def main() -> int:
             err = f"{label}: 内容异常（{len(data)}B）"
         return u, None, err
 
+    if "deps" in skip:
+        dep_map_pending = {}
+    else:
+        dep_map_pending = dep_map
     with ThreadPoolExecutor(WORKERS) as ex:
-        for u, data, err in ex.map(grab, sorted(dep_map)):
+        for u, data, err in ex.map(grab, sorted(dep_map_pending)):
             if err:
                 dep_bad[u] = err
             else:
@@ -422,6 +450,28 @@ def main() -> int:
                 write_if_changed(ROOT / KEFULL_DIR / p, data, changed)
         print(f"[6/7] 可莉全量备份 {kok}/{len(tree)}")
 
+    # ---- 清理：分类目录里不在本次清单内的旧插件文件（上游改名/删文件后残留）
+    keep = set(plugins) | set(hub_plugins)
+    removed = []
+    for d in sorted(ROOT.glob("[0-9][0-9]-*")):
+        if not d.is_dir():
+            continue
+        for f in d.iterdir():
+            if f.is_file() and f.suffix.lower() in (".lpx", ".plugin"):
+                rel = f.relative_to(ROOT).as_posix()
+                if rel not in keep:
+                    f.unlink()
+                    removed.append(rel)
+    if removed:
+        print(f"清理旧文件 {len(removed)} 个：" + ", ".join(removed[:5]))
+
+    # ---- README：按实际文件重新生成（失败不影响同步结果）
+    try:
+        import make_readme
+        make_readme.main()
+    except Exception as e:
+        print(f"README 生成失败（不影响同步）: {e}")
+
     # ---- 依赖索引 & 报告
     index = {
         "_note": "上游 URL → 本仓路径。插件内已把这些 URL 改写为 BASE+path。",
@@ -441,6 +491,7 @@ def main() -> int:
         "kelee_files": len(tree),
         "failed": failed,
         "changed": len(changed),
+        "removed": removed,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"更新 {len(changed)} 个文件 / 失败 {len(failed)} 条")

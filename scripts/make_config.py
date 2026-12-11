@@ -17,10 +17,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_manifest import normalize  # noqa: E402
 from hub_convert import EXTRA_SOURCES, HUB_ITEMS  # noqa: E402
+from catalog import dir_of  # noqa: E402
+
+
+def hub_path(name: str) -> str:
+    """hub 离线转换出来的插件在仓内的位置（按用途分类）。"""
+    return f"{dir_of('hub/' + name)}/{name}.plugin"
+
 
 # 原来由 script.hub 服务端实时转换的条目：按源地址反查本地离线化后的静态插件
-HUB_BY_SOURCE = {src: f"hub/{name}.plugin" for name, _kind, src, _note in HUB_ITEMS}
-HUB_BY_SOURCE.update({src: f"hub/{name}.plugin" for src, name in EXTRA_SOURCES.items()})
+HUB_BY_SOURCE = {src: hub_path(name) for name, _kind, src, _note in HUB_ITEMS}
+HUB_BY_SOURCE.update({src: hub_path(name) for src, name in EXTRA_SOURCES.items()})
 
 
 def main() -> None:
