@@ -315,7 +315,8 @@ scripts/
 - **`02-会员解锁/kuwo.plugin`** 的脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开。
 - **`02-会员解锁/Nicegram.plugin`**、`CamScanner.plugin` 解锁的是两三年前的接口，装上没反应属于正常。
 - **`08-其他/APPheji_Guding.plugin`** 作者已停更，只作留存。
-- 三个上游只有 Cloudflare Workers / Pages 部署、没有 GitHub 源的插件（Forward 解锁、糖心 Vlog、墨鱼 ScriptHub）**没有收进来**，需要的话得单独装。
+- 三个上游只有 Cloudflare Workers / Pages 部署、没有 GitHub 源的插件（Forward 解锁、糖心 Vlog、墨鱼 ScriptHub）**仓库里没有对应文件**，`Plugin.mirrored.conf` 里仍保留原链（上游活着就能用，挂了就没有备份）。
+- 目录名带中文，所以直链里也有中文。GitHub 对原始中文和 `%E5%BF%85...` 这种编码两种写法都返回 200，Loon 导入时会自动编码，不用手动改。
 
 ---
 
