@@ -1,0 +1,50 @@
+name: sync-plugins
+
+on:
+  schedule:
+    # 每天 UTC 20:00 = 北京时间 04:00
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+    inputs:
+      force_jsdelivr:
+        description: "强制走 jsDelivr（raw 被墙时用）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-plugins
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 同步上游
+        run: |
+          python3 scripts/sync.py && echo "SYNC_OK=1" >> "$GITHUB_ENV" || echo "SYNC_OK=0" >> "$GITHUB_ENV"
+
+      - name: 提交变更
+        run: |
+          git config user.name  "loon-sync-bot"
+          git config user.email "loon-sync-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "本次没有任何变化，不产生 commit。"
+            exit 0
+          fi
+          n=$(git diff --cached --name-only | wc -l)
+          git commit -m "sync: ${n} 个插件更新 $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+
+      - name: 有源失败时标记为失败
+        if: env.SYNC_OK == '0'
+        run: |
+          echo "::error::部分上游拉取失败，请查看上一步日志。已成功的文件仍然提交了。"
+          exit 1

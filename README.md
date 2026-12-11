@@ -1,0 +1,59 @@
+# loon-plugins
+
+Loon 插件镜像仓。把散落在几十个上游作者、以及若干已失效站点上的 `.lpx` / `.plugin`
+集中到一处，用自己的 raw 地址分发，避免上游删库、改名、被 Cloudflare 拦截时整套配置一起崩。
+
+## 怎么工作
+
+- `sources.json` —— 唯一的真相来源：`path` 是仓内路径，`url` 是上游地址
+- `scripts/sync.py` —— 按清单拉取，内容有变化才写盘；raw 拉不到时回退 curl → jsDelivr
+- `.github/workflows/sync.yml` —— 每天北京时间 04:00 自动跑，也可在 Actions 页手动触发
+
+同步是**覆盖式**的：上游改了就直接覆盖，不会产生冲突。你的 Loon 里用的链接始终不变。
+
+```
+<上游 owner>/<文件名>        例如 fkingikelee/BaiduSearchWebpage_remove_ads.lpx
+.sources.json                源清单
+scripts/make_manifest.py     从自己的 Loon 配置生成清单
+scripts/make_config.py       生成指向本仓的 [Plugin] 段
+scripts/sync.py              同步执行器
+```
+
+## 首次配置
+
+1. 建一个 **public** 仓库（私有仓的 raw 链接要带 token，Loon 填不了）
+2. 把本目录推到仓库根
+3. Actions 会自动启用；到 Actions 页点一次 `sync-plugins` → `Run workflow`
+4. 跑完后生成自己的配置段：
+
+```bash
+python3 scripts/make_config.py <你的GitHub用户名> Plugin.mirrored.conf
+```
+
+把这个 `[Plugin]` 段替换进 Loon 配置即可。
+
+## 当前状态
+
+- 清单 83 条插件 → 镜像 **71** 条，保留原链 **12** 条
+- 保留原链的原因：9 条是 script.hub 的**实时转换产物**（服务端把 sgmodule/snippet 转成
+  plugin，无法静态镜像）；3 条上游本身已无 GitHub 源（见 `sources.json` 的 `unmirrorable`）
+
+## 需要知道的几件事
+
+**上游改名不会断，但镜像不会自动跟着改。** 例如 BiliUniverse 已改名为 `Biliverse`
+（旧名靠 301 维持）。仓库里用的是新名，如果上游再改名，需要改 `sources.json` 里那一行。
+
+**插件能加载 ≠ 功能生效。** 很多 `.lpx` 只有一行 `script-path=`，真正干活的 JS 在别的仓库，
+本仓只镜像插件文件本身。上游脚本仓库删了，插件会静默失效（既不报错也不生效）。
+
+**Release 型插件抓的是 latest。** `BiliUniverse`、`NSRingo`、`DualSubs`、`Duncan588`
+走 `releases/latest/download`。如果上游删掉旧 tag 只留新 tag，镜像会在下次同步时跟着换，
+这也是为什么建议每天跑而不是手动。
+
+## 版权
+
+本仓仅做个人备份与分发，不做任何修改。每个文件的 `#!author`、`#!homepage` 等署名信息
+原样保留，版权归各原作者。上游多为 CC BY-NC-SA 4.0 或未声明许可；**请勿用于商业用途，
+请勿在境内平台公开传播**。若原作者要求撤下，请提 issue，会立即移除对应文件。
+
+上游来源见 `sources.json`。

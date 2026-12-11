@@ -1,0 +1,341 @@
+{
+  "_note": "path 是仓库内相对路径，url 是上游地址。scripts/sync.py 按此清单拉取。",
+  "items": [
+    {
+      "path": "app2smile/spotify.plugin",
+      "url": "https://raw.githubusercontent.com/app2smile/rules/master/plugin/spotify.plugin"
+    },
+    {
+      "path": "Biliverse/BiliBili.Global.plugin",
+      "url": "https://github.com/Biliverse/Global/releases/latest/download/BiliBili.Global.plugin"
+    },
+    {
+      "path": "Biliverse/BiliBili.Redirect.plugin",
+      "url": "https://github.com/Biliverse/Redirect/releases/latest/download/BiliBili.Redirect.plugin"
+    },
+    {
+      "path": "chaoscard/Pixiv.lpx",
+      "url": "https://raw.githubusercontent.com/chaoscard/proxyrules/master/Pixiv.lpx"
+    },
+    {
+      "path": "chavyleung/boxjs.rewrite.loon.plugin",
+      "url": "https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.loon.plugin"
+    },
+    {
+      "path": "DualSubs/DualSubs.Spotify.plugin",
+      "url": "https://github.com/DualSubs/Spotify/releases/latest/download/DualSubs.Spotify.plugin"
+    },
+    {
+      "path": "Duncan588/Discord.Translate.plugin",
+      "url": "https://github.com/Duncan588/LoonFakeNitro/releases/latest/download/Discord.Translate.plugin"
+    },
+    {
+      "path": "fkingikelee/12306_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/12306_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Amap_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Amap_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/BaiduMap_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BaiduMap_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/BaiduNetDisk_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BaiduNetDisk_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/BaiduSearchWebpage_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BaiduSearchWebpage_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/BaiduWenku_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BaiduWenku_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/BiliComic_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BiliComic_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Block_HTTPDNS.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Block_HTTPDNS.lpx"
+    },
+    {
+      "path": "fkingikelee/BlockAdvertisers.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/BlockAdvertisers.lpx"
+    },
+    {
+      "path": "fkingikelee/CoolApk_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/CoolApk_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Fileball_mount.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Fileball_mount.lpx"
+    },
+    {
+      "path": "fkingikelee/FleaMarket_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/FleaMarket_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Google.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Google.lpx"
+    },
+    {
+      "path": "fkingikelee/HeartideBrainWave_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/HeartideBrainWave_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Himalaya_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Himalaya_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/HKDouYin_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/HKDouYin_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/iQiYi_Video_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/iQiYi_Video_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Keep_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Keep_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/MailMaster_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/MailMaster_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/MangoTV_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/MangoTV_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/mobileClouds_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/mobileClouds_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/NeteaseCloudMusic_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/NeteaseCloudMusic_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/PinDuoDuo_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/PinDuoDuo_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/QiDian_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/QiDian_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/QQ_Redirect.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/QQ_Redirect.lpx"
+    },
+    {
+      "path": "fkingikelee/QQMusic_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/QQMusic_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/QuarkBrowser_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/QuarkBrowser_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Reddit_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Reddit_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/RedPaper_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/RedPaper_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Remove_ads_by_keli.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Remove_ads_by_keli.lpx"
+    },
+    {
+      "path": "fkingikelee/SevenCat_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/SevenCat_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/SF-Express_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/SF-Express_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/smzdm_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/smzdm_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Umetrip_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Umetrip_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Weibo_intl_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Weibo_intl_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/Weixin_external_links_unlock.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Weixin_external_links_unlock.lpx"
+    },
+    {
+      "path": "fkingikelee/Weixin_Official_Accounts_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/Weixin_Official_Accounts_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/WexinMiniPrograms_Remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/WexinMiniPrograms_Remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/XiaChuFang_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/XiaChuFang_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/XiaoHeiHe_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/XiaoHeiHe_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/XiaomiSpeaker_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/XiaomiSpeaker_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/XunLei_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/XunLei_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/YouKu_Video_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/YouKu_Video_remove_ads.lpx"
+    },
+    {
+      "path": "fkingikelee/YouTube_remove_ads.lpx",
+      "url": "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/lpx/YouTube_remove_ads.lpx"
+    },
+    {
+      "path": "Guding88/APPheji_Guding.plugin",
+      "url": "https://raw.githubusercontent.com/Guding88/Script/main/APPheji_Guding.plugin"
+    },
+    {
+      "path": "I-am-R-E/Loon.plugin",
+      "url": "https://raw.githubusercontent.com/I-am-R-E/Functional-Store-Hub/Master/Nicegram/Loon.plugin"
+    },
+    {
+      "path": "ios151/dev-loopback.lpx",
+      "url": "https://raw.githubusercontent.com/ios151/Rewrite/refs/heads/main/dev-loopback/modules/dev-loopback.lpx"
+    },
+    {
+      "path": "jams9488/iTunes.plugin",
+      "url": "https://raw.githubusercontent.com/jams9488/Loon/main/Plugin/iTunes.plugin"
+    },
+    {
+      "path": "kokoryh/bilibili.lpx",
+      "url": "https://raw.githubusercontent.com/kokoryh/Sparkle/refs/heads/master/release/loon/plugin/bilibili.lpx"
+    },
+    {
+      "path": "may3rr/MangoTV.lpx",
+      "url": "https://raw.githubusercontent.com/may3rr/loon/master/Lpx/MangoTV.lpx"
+    },
+    {
+      "path": "may3rr/Pillow.lpx",
+      "url": "https://raw.githubusercontent.com/may3rr/loon/master/Lpx/Pillow.lpx"
+    },
+    {
+      "path": "NSRingo/iRingo.Maps.plugin",
+      "url": "https://github.com/NSRingo/MapKit/releases/latest/download/iRingo.Maps.plugin"
+    },
+    {
+      "path": "NSRingo/iRingo.WeatherKit.lpx",
+      "url": "https://github.com/NSRingo/WeatherKit/releases/latest/download/iRingo.WeatherKit.lpx"
+    },
+    {
+      "path": "salem-2007/AntiRevoke.plugin",
+      "url": "https://raw.githubusercontent.com/salem-2007/apple-cert-block/main/AntiRevoke.plugin"
+    },
+    {
+      "path": "Script-Hub-Org/script-hub.loon.plugin",
+      "url": "https://raw.githubusercontent.com/Script-Hub-Org/Script-Hub/main/modules/script-hub.loon.plugin"
+    },
+    {
+      "path": "sub-store-org/Loon-parser.plugin",
+      "url": "https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon-parser.plugin"
+    },
+    {
+      "path": "sub-store-org/Loon.plugin",
+      "url": "https://raw.githubusercontent.com/sub-store-org/Sub-Store/master/config/Loon.plugin"
+    },
+    {
+      "path": "Tartarus2014/bdyy.lpx",
+      "url": "https://raw.githubusercontent.com/Tartarus2014/Loon-Script/refs/heads/master/Plugin/Unlock/bdyy.lpx"
+    },
+    {
+      "path": "Tartarus2014/FKTG.lpx",
+      "url": "https://raw.githubusercontent.com/Tartarus2014/Loon-Script/refs/heads/master/Plugin/FKTG.lpx"
+    },
+    {
+      "path": "TomCatXue/PixivEnhanced.plugin",
+      "url": "https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/main/loon/PixivEnhanced.plugin"
+    },
+    {
+      "path": "TomCatXue/WeReadEnhance.plugin",
+      "url": "https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/refs/heads/main/loon/WeReadEnhance.plugin"
+    },
+    {
+      "path": "xingjiu29/Taobao.plugin",
+      "url": "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.plugin"
+    },
+    {
+      "path": "Yuheng0101/qdreader.loon.plugin",
+      "url": "https://raw.githubusercontent.com/Yuheng0101/X/main/Tasks/QDReader/profiles/qdreader.loon.plugin"
+    },
+    {
+      "path": "zelbloo/CamScanner.plugin",
+      "url": "https://raw.githubusercontent.com/zelbloo/Loon_Plugin/main/CamScanner.plugin"
+    }
+  ],
+  "skipped": [
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.sgmodule/_end_/JDPure.plugin?type=surge-module&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/MT.snippet/_end_/MT.plugin?type=qx-rewrite&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/gholts/surge/main/modules/youtube-enhance.sgmodule/_end_/youtube-enhance.plugin?type=surge-module&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/luoxmc/loon/main/surge/Plugins/MiJia.sgmoudle/_end_/MiJia.plugin?type=surge-module&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/ddgksf2013/Scripts/master/pixivAds.js/_end_/pixivAds.sgmodule?type=qx-rewrite&n=Pixiv%E5%8E%BB%E5%B9%BF%E5%91%8A%40ddgksf2013+%E5%BA%94%E7%94%A8%E5%87%80%E5%8C%96&headers=User-Agent:surge&del=true&jqEnabled=true&target=loon-plugin&category=ddgksf2013",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/migu_vip_share.snippet/_end_/migu_vip_share.plugin?type=qx-rewrite&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mgtv_vip.snippet/_end_/mgtv_vip.plugin?type=qx-rewrite&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js/_end_/kuwo.plugin?type=qx-rewrite&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    },
+    {
+      "url": "http://script.hub/file/_start_/https://raw.githubusercontent.com/WeiGiegie/666/main/ximalaya.js/_end_/ximalaya.plugin?type=qx-rewrite&target=loon-plugin&del=true&jqEnabled=true",
+      "reason": "script.hub 转换产物，需服务端转换，不静态镜像"
+    }
+  ],
+  "unmirrorable": [
+    {
+      "url": "https://txscript.pages.dev/tx/tx.lpx",
+      "reason": "糖心Vlog：仅 Cloudflare Pages 部署，无 GitHub 源"
+    },
+    {
+      "url": "https://mock.forward1.workers.dev/forward/forward.lpx",
+      "reason": "Forward 解锁：仅 Cloudflare Workers 部署，无 GitHub 源"
+    },
+    {
+      "url": "https://ddgksf2013.top/module/ScriptHub.Loon.plugin",
+      "reason": "墨鱼 ScriptHub：/module/ 路径已失效，返回 HTML 首页，无 GitHub 版"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""生成指向自己仓库的 Loon [Plugin] 配置段。
+
+用法:
+    python3 scripts/make_config.py <你的GitHub用户名> [输出文件]
+
+逻辑：凡是已镜像进本仓的源，整条换成自己仓的 raw 地址；其余（script.hub 转换产物、
+以及 3 个无 GitHub 源的）保持原样。除了 URL 本身，enabled/pin/tag/img-url/policy
+等属性一律不动。
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_manifest import normalize  # noqa: E402
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        sys.exit("用法: python3 scripts/make_config.py <GitHub用户名> [输出文件]")
+    user = sys.argv[1]
+    out_path = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "Plugin.mirrored.conf"
+
+    src = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(r"C:\Users\22769\Downloads\chajian.txt")
+    manifest = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+    url2path = {it["url"]: it["path"] for it in manifest["items"]}
+    base = f"https://raw.githubusercontent.com/{user}/loon-plugins/main/"
+
+    lines, mapped, kept = [], 0, 0
+    for ln in src.read_text(encoding="utf-8").splitlines():
+        if not ln.startswith("http"):
+            lines.append(ln)
+            continue
+        url, _, rest = ln.partition(",")
+        norm = normalize(url.strip())
+        if norm in url2path:
+            lines.append(base + url2path[norm] + ("," + rest if rest else ""))
+            mapped += 1
+        else:
+            lines.append(ln)
+            kept += 1
+
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"已指向自己的仓: {mapped} 条 | 保留原链: {kept} 条 -> {out_path.name}")
+
+
+if __name__ == "__main__":
+    main()
