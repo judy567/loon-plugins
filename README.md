@@ -3,6 +3,10 @@
 Loon 插件镜像仓。把散落在几十个上游作者、以及若干已失效站点上的 `.lpx` / `.plugin`
 集中到一处，用自己的 raw 地址分发，避免上游删库、改名、被 Cloudflare 拦截时整套配置一起崩。
 
+- 仓库：<https://github.com/judy567/loon-plugins>
+- 直链前缀：`https://raw.githubusercontent.com/judy567/loon-plugins/main/`
+- 例如：`https://raw.githubusercontent.com/judy567/loon-plugins/main/fkingikelee/BaiduSearchWebpage_remove_ads.lpx`
+
 ## 怎么工作
 
 - `sources.json` —— 唯一的真相来源：`path` 是仓内路径，`url` 是上游地址
@@ -19,7 +23,10 @@ scripts/make_config.py       生成指向本仓的 [Plugin] 段
 scripts/sync.py              同步执行器
 ```
 
-## 首次配置
+## 已部署状态
+
+仓库已建成并完成首次全量同步（2026-12-11），Actions `sync-plugins` 首跑 success。
+如果以后要把这套东西搬到另一个账号：
 
 1. 建一个 **public** 仓库（私有仓的 raw 链接要带 token，Loon 填不了）
 2. 把本目录推到仓库根
@@ -30,11 +37,13 @@ scripts/sync.py              同步执行器
 python3 scripts/make_config.py <你的GitHub用户名> Plugin.mirrored.conf
 ```
 
-把这个 `[Plugin]` 段替换进 Loon 配置即可。
+把这个 `[Plugin]` 段替换进 Loon 配置即可。当前 `Plugin.mirrored.conf` 已是 `judy567` 版本。
 
 ## 当前状态
 
 - 清单 83 条插件 → 镜像 **71** 条，保留原链 **12** 条
+- 71 条自建仓直链已逐条实测，**71/71 HTTP 200 且内容含 `#!` 头**
+- 可莉（kelee.one）那 44 条全部落在 `fkingikelee/` 目录，与原文件名一致
 - 保留原链的原因：9 条是 script.hub 的**实时转换产物**（服务端把 sgmodule/snippet 转成
   plugin，无法静态镜像）；3 条上游本身已无 GitHub 源（见 `sources.json` 的 `unmirrorable`）
 
