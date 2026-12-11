@@ -60,10 +60,12 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 |---|---|---|---|
 | **12306去广告** | 过滤12306应用内广告及开屏广告 | [`12306_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/12306_remove_ads.lpx) | `fkingikelee` |
 | **Keep去广告** | 移除开屏广告、搜索推荐和弹窗广告，精简底栏和首页标签。移除关注推荐、文章相关推荐和信息流中… | [`Keep_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Keep_remove_ads.lpx) | `fkingikelee` |
+| **MGTV 去广告**<br><sub>与 `02-会员解锁/MangoTV-VIP.lpx`、`02-会员解锁/mgtv_vip.plugin` 功能重叠，**只开一条**</sub> | 移除开屏广告、信息流广告、播放页广告，精简我的页面。 | [`MangoTV_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/MangoTV_remove_ads.lpx) | `fkingikelee` |
 | **Pixiv 去广告（规则版）**<br><sub>与 `01-去广告/Pixiv.lpx` 目标相同，**只开一条**</sub> | （由上游内嵌 QX 规则转换） | [`pixivAds.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/pixivAds.plugin) | 本地转换 |
 | **Pixiv去广告**<br><sub>与同目录 `pixivAds.plugin` 目标相同，**只开一条**</sub> | 去除Pixiv应用内广告 | [`Pixiv.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Pixiv.lpx) | `chaoscard` |
 | **QQ音乐去广告** | 过滤QQ音乐广告 | [`QQMusic_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/QQMusic_remove_ads.lpx) | `fkingikelee` |
 | **Reddit去广告** | 过滤应用内推广，阻止NSFW提示。 | [`Reddit_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Reddit_remove_ads.lpx) | `fkingikelee` |
+| **XMLY 去广告** | 移除开屏广告、播放器广告、各类推荐内容，精简频道和我的页面。 | [`Himalaya_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Himalaya_remove_ads.lpx) | `fkingikelee` |
 | **YouTube去广告** | 移除YouTube视频、瀑布流、搜索和Shorts中的广告，移除底栏的Shorts按钮和上… | [`YouTube_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/YouTube_remove_ads.lpx) | `fkingikelee` |
 | **爱奇艺去广告** | 移除开屏广告、焦点图广告、瀑布流广告、搜索页面广告、移除青少年弹窗，精简底栏和我的页面。 | [`iQiYi_Video_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/iQiYi_Video_remove_ads.lpx) | `fkingikelee` |
 | **百度地图去广告** | 移除开屏广告、出行页面推广、周边页面推广、打车页面推广，精简我的页面。此插件需要IPA签名… | [`BaiduMap_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/BaiduMap_remove_ads.lpx) | `fkingikelee` |
@@ -76,7 +78,6 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | **京东 去广告 + 精简** | Surge 模块 JDPure v19 的 Loon 插件版，同时接管京东与京东外卖 Ap… | [`JDPure.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/JDPure.plugin) | 本地转换 |
 | **酷安去广告** | 过滤酷安广告 | [`CoolApk_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/CoolApk_remove_ads.lpx) | `fkingikelee` |
 | **夸克去广告** | 移除阅读广告、各页面弹窗及横幅，精简我的页面。 | [`QuarkBrowser_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/QuarkBrowser_remove_ads.lpx) | `fkingikelee` |
-| **芒果TV去广告**<br><sub>与 `02-会员解锁/MangoTV-VIP.lpx`、`02-会员解锁/mgtv_vip.plugin` 功能重叠，**只开一条**</sub> | 移除开屏广告、信息流广告、播放页广告，精简我的页面。 | [`MangoTV_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/MangoTV_remove_ads.lpx) | `fkingikelee` |
 | **米家去广告** | 移除米家开屏广告，移除设备页面顶部广告，移除我的页面轮播图广告。 （上游 jq 重写已改写… | [`MiJia.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/MiJia.plugin) | 本地转换 |
 | **拼多多去广告** | 移除开屏广告、底栏多多视频、会场入口、聊天页面精选推荐及推广，精简首页和个人中心。 | [`PinDuoDuo_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/PinDuoDuo_remove_ads.lpx) | `fkingikelee` |
 | **七猫小说去广告** | 移除大部分七猫小说广告，但受限于七猫小说自身对MitM和VPN状态的检测，部分页面广告无法… | [`SevenCat_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/SevenCat_remove_ads.lpx) | `fkingikelee` |
@@ -89,7 +90,6 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | **微博轻享版去广告** | 移除开屏广告、时间线广告及评论区广告，移除发现页面横幅推广、最常访问、主页访客及热门视频… | [`Weibo_intl_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Weibo_intl_remove_ads.lpx) | `fkingikelee` |
 | **微信公众号去广告** | 过滤微信公众号广告 | [`Weixin_Official_Accounts_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Weixin_Official_Accounts_remove_ads.lpx) | `fkingikelee` |
 | **微信小程序去广告** | 收录常用小程序的去广告，作者署名在插件内。 | [`WexinMiniPrograms_Remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/WexinMiniPrograms_Remove_ads.lpx) | `fkingikelee` |
-| **喜马拉雅去广告** | 移除开屏广告、播放器广告、各类推荐内容，精简频道和我的页面。 | [`Himalaya_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Himalaya_remove_ads.lpx) | `fkingikelee` |
 | **下厨房去广告** | 移除开屏广告、页面推广及横幅，精简首页标签。 | [`XiaChuFang_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/XiaChuFang_remove_ads.lpx) | `fkingikelee` |
 | **闲鱼去广告** | 移除开屏广告、商品信息流广告、关注推荐、搜索栏填充词、首页签到入口及悬浮广告，精简我的页面。 | [`FleaMarket_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/FleaMarket_remove_ads.lpx) | `fkingikelee` |
 | **香港抖音去广告** | 精简左右侧边栏、移除底栏切换，其余内容后续再完善。 | [`HKDouYin_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/HKDouYin_remove_ads.lpx) | `fkingikelee` |
@@ -109,16 +109,16 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 
 | 插件 | 作用 | 文件 | 来源 |
 |---|---|---|---|
+| **BDYY 解锁+下载** | 会员调试 + 去广告 + 下载歌曲(珍藏下载支持付费专辑导出文件) + 付费专辑解锁 | [`bdyy.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/bdyy.lpx) | `Tartarus2014` |
 | **iTunes**<br><sub>插件设置里可切换三套原作者脚本</sub> | iTunes系列解锁合集，在设置中选择需要使用的原作者脚本以使用此插件。 | [`iTunes.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/iTunes.plugin) | `jams9488` |
+| **KWYY 解锁**<br><sub>⚠️ 脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开</sub> | （由上游内嵌 QX 规则转换） | [`kuwo.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/kuwo.plugin) | 本地转换 |
+| **MGSP 解锁会员** | （由上游 QX 重写转换） | [`migu_vip_share.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/migu_vip_share.plugin) | 本地转换 |
+| **MGTV 解锁+去广告**<br><sub>含去广告，与 `01-去广告/MangoTV_remove_ads.lpx` 重叠，**只开一条**</sub> | 解锁 MGTV 会员，提升画质，移除广告，页面优化。 | [`MangoTV-VIP.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/MangoTV-VIP.lpx) | `may3rr` |
+| **MGTV 解锁会员**<br><sub>仅解锁会员，可与去广告插件共存；是本地转换版</sub> | （由上游 QX 重写转换） | [`mgtv_vip.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/mgtv_vip.plugin) | 本地转换 |
 | **Nicegram 会员**<br><sub>解锁 2022 年接口，新版 Nicegram 大概率已失效</sub> | 解锁Nicegram会员(2022.11.19) | [`Nicegram.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/Nicegram.plugin) | `I-am-R-E` |
 | **Pillow** | 解锁订阅，进入软件后即可正常解锁，非一次性解锁，使用期间需保持插件始终开启。如有异常卸载重… | [`Pillow.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/Pillow.lpx) | `may3rr` |
-| **波点音乐 解锁+下载** | 会员调试 + 去广告 + 下载歌曲(珍藏下载支持付费专辑导出文件) + 付费专辑解锁 | [`bdyy.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/bdyy.lpx) | `Tartarus2014` |
-| **酷我音乐 解锁**<br><sub>⚠️ 脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开</sub> | （由上游内嵌 QX 规则转换） | [`kuwo.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/kuwo.plugin) | 本地转换 |
-| **芒果TV 解锁+去广告**<br><sub>含去广告，与 `01-去广告/MangoTV_remove_ads.lpx` 重叠，**只开一条**</sub> | 解锁芒果TV会员，提升画质，移除广告，页面优化。 | [`MangoTV-VIP.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/MangoTV-VIP.lpx) | `may3rr` |
-| **芒果TV 解锁会员**<br><sub>仅解锁会员，可与去广告插件共存；是本地转换版</sub> | （由上游 QX 重写转换） | [`mgtv_vip.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/mgtv_vip.plugin) | 本地转换 |
-| **咪咕视频 解锁会员** | （由上游 QX 重写转换） | [`migu_vip_share.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/migu_vip_share.plugin) | 本地转换 |
-| **扫描全能王 解锁**<br><sub>脚本来自 NobyDa 旧版，可能已失效</sub> | 解锁扫描全能王 | [`CamScanner.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/CamScanner.plugin) | `zelbloo` |
-| **喜马拉雅 会员调试**<br><sub>脚本经过混淆，建议先小范围试；与 `01-去广告/Himalaya_remove_ads.lpx` 二选一</sub> | （由上游内嵌 QX 规则转换） | [`ximalaya.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/ximalaya.plugin) | 本地转换 |
+| **SMQNW 解锁**<br><sub>脚本来自 NobyDa 旧版，可能已失效</sub> | 解锁 SMQNW | [`CamScanner.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/CamScanner.plugin) | `zelbloo` |
+| **XMLY 会员调试**<br><sub>脚本经过混淆，建议先小范围试；与 `01-去广告/Himalaya_remove_ads.lpx` 二选一</sub> | （由上游内嵌 QX 规则转换） | [`ximalaya.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/02-会员解锁/ximalaya.plugin) | 本地转换 |
 
 ## 03-音视频增强
 
@@ -210,6 +210,7 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | 12306 | 12306去广告 <sub>去广告</sub> |
 | Apple 地图 | iRingo: 🗺️ Maps <sub>系统与账户</sub> |
 | Apple 天气 | iRingo: 🌤 WeatherKit <sub>系统与账户</sub> |
+| BDYY | BDYY 解锁+下载 <sub>会员解锁</sub> |
 | BoxJs | BoxJs <sub>工具与自动化</sub> |
 | Discord | Discord Translate <sub>应用增强</sub> |
 | Fileball | Fileball网盘挂载 <sub>应用增强</sub> |
@@ -217,16 +218,20 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | iOS 证书 | Apple证书屏蔽验证 <sub>系统与账户</sub> |
 | iTunes | iTunes <sub>会员解锁</sub> |
 | Keep | Keep去广告 <sub>去广告</sub> |
+| KWYY | KWYY 解锁 <sub>会员解锁</sub> |
+| MGSP | MGSP 解锁会员 <sub>会员解锁</sub> |
+| MGTV | MGTV 去广告 <sub>去广告</sub><br>MGTV 解锁+去广告 <sub>会员解锁</sub><br>MGTV 解锁会员 <sub>会员解锁</sub> |
 | Nicegram | Nicegram 会员 <sub>会员解锁</sub> |
 | Pillow | Pillow <sub>会员解锁</sub> |
 | Pixiv | Pixiv去广告 <sub>去广告</sub><br>Pixiv 去广告（规则版） <sub>去广告</sub><br>Pixiv · 全局增强翻译 <sub>应用增强</sub> |
 | QQ | QQ链接解锁 <sub>网络与访问</sub> |
-| QQ音乐 | QQ音乐去广告 <sub>去广告</sub> |
 | Reddit | Reddit去广告 <sub>去广告</sub> |
 | Script Hub | Script Hub: 重写 & 规则集转换 <sub>工具与自动化</sub> |
+| SMQNW | SMQNW 解锁 <sub>会员解锁</sub> |
 | Spotify | DualSubs: 🎵 Spotify <sub>音视频增强</sub><br>Spotify(>=iOS15) <sub>音视频增强</sub> |
 | Sub-Store | Loon 订阅解析器 <sub>工具与自动化</sub><br>Sub-Store <sub>工具与自动化</sub> |
 | Telegram | Fuck Telegram bad IPs <sub>网络与访问</sub> |
+| XMLY | XMLY 去广告 <sub>去广告</sub><br>XMLY 会员调试 <sub>会员解锁</sub> |
 | YouTube | YouTube去广告 <sub>去广告</sub><br>YouTube Enhance <sub>音视频增强</sub> |
 | 爱奇艺 | 爱奇艺去广告 <sub>去广告</sub> |
 | 百度地图 | 百度地图去广告 <sub>去广告</sub> |
@@ -235,7 +240,6 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | 百度文库 | 百度文库去广告 <sub>去广告</sub> |
 | 哔哩哔哩 | BiliBili: 🌐 Global <sub>音视频增强</sub><br>哔哩哔哩增强 <sub>音视频增强</sub><br>BiliBili: 🔀 Redirect <sub>音视频增强</sub> |
 | 哔哩哔哩漫画 | 哔哩哔哩漫画去广告 <sub>去广告</sub> |
-| 波点音乐 | 波点音乐 解锁+下载 <sub>会员解锁</sub> |
 | 抖音（香港版） | 香港抖音去广告 <sub>去广告</sub> |
 | 高德地图 | 高德地图去广告 <sub>去广告</sub> |
 | 航旅纵横 | 航旅纵横去广告 <sub>去广告</sub> |
@@ -243,16 +247,12 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | 京东 | 京东 去广告 + 精简 <sub>去广告</sub> |
 | 开发调试 | 本机开发服务回环 <sub>网络与访问</sub> |
 | 酷安 | 酷安去广告 <sub>去广告</sub> |
-| 酷我音乐 | 酷我音乐 解锁 <sub>会员解锁</sub> |
 | 夸克 | 夸克去广告 <sub>去广告</sub> |
-| 芒果TV | 芒果TV去广告 <sub>去广告</sub><br>芒果TV 解锁+去广告 <sub>会员解锁</sub><br>芒果TV 解锁会员 <sub>会员解锁</sub> |
 | 美团 | 美团 分流规则 <sub>网络与访问</sub> |
-| 咪咕视频 | 咪咕视频 解锁会员 <sub>会员解锁</sub> |
 | 米家 | 米家去广告 <sub>去广告</sub> |
 | 拼多多 | 拼多多去广告 <sub>去广告</sub> |
 | 七猫小说 | 七猫小说去广告 <sub>去广告</sub> |
 | 起点读书 | 起点读书去广告 <sub>去广告</sub><br>起点读书签到 <sub>工具与自动化</sub> |
-| 扫描全能王 | 扫描全能王 解锁 <sub>会员解锁</sub> |
 | 什么值得买 | 什么值得买去广告 <sub>去广告</sub> |
 | 顺丰速运 | 顺丰速运去广告 <sub>去广告</sub> |
 | 淘宝 | 淘宝去广告 <sub>去广告</sub> |
@@ -261,7 +261,6 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | 微博（轻享版） | 微博轻享版去广告 <sub>去广告</sub> |
 | 微信 | 微信公众号去广告 <sub>去广告</sub><br>微信小程序去广告 <sub>去广告</sub><br>微信外部链接解锁 <sub>网络与访问</sub> |
 | 微信读书 | 微信读书 · 防强更去广告 <sub>应用增强</sub> |
-| 喜马拉雅 | 喜马拉雅去广告 <sub>去广告</sub><br>喜马拉雅 会员调试 <sub>会员解锁</sub> |
 | 下厨房 | 下厨房去广告 <sub>去广告</sub> |
 | 闲鱼 | 闲鱼去广告 <sub>去广告</sub> |
 | 小黑盒 | 小黑盒去广告 <sub>去广告</sub> |
@@ -271,6 +270,7 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | 迅雷 | 迅雷去广告 <sub>去广告</sub> |
 | 优酷 | 优酷视频去广告 <sub>去广告</sub> |
 | 中国移动云盘 | 中国移动云盘去广告 <sub>去广告</sub> |
+| QQ音乐 | QQ音乐去广告 <sub>去广告</sub> |
 
 ---
 
@@ -310,7 +310,7 @@ scripts/
 
 ## 已知问题
 
-- **`02-会员解锁` 和 `01-去广告` 里各有一条芒果 TV 插件**（`MangoTV-VIP.lpx` 与 `MangoTV_remove_ads.lpx`），功能重叠，**只开一条**。
+- **`02-会员解锁` 和 `01-去广告` 里各有一条 MGTV 插件**（`MangoTV-VIP.lpx` 与 `MangoTV_remove_ads.lpx`），功能重叠，**只开一条**。
 - **Pixiv 有三条**：`01-去广告/Pixiv.lpx`、`01-去广告/pixivAds.plugin`（去广告，二选一）、`04-应用增强/PixivEnhanced.plugin`（汉化翻译，可一起开）。
 - **`02-会员解锁/kuwo.plugin`** 的脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开。
 - **`02-会员解锁/Nicegram.plugin`**、`CamScanner.plugin` 解锁的是两三年前的接口，装上没反应属于正常。

@@ -240,6 +240,31 @@ DISPLAY = {
 }
 
 
+# README 里涉及国内付费 App 的解锁类插件，只写拼音首字母，不直接点名
+# （公开仓库，点名容易招来投诉；插件文件本体和文件名不受影响）
+MASK = {
+    "波点音乐": "BDYY",
+    "酷我音乐": "KWYY",
+    "芒果TV": "MGTV",
+    "咪咕视频": "MGSP",
+    "喜马拉雅": "XMLY",
+    "扫描全能王": "SMQNW",
+}
+
+
+def mask(text: str) -> str:
+    """把国内 App 名换成拼音首字母（只在替换处补空格，其它文字不动）。"""
+    if not text:
+        return text
+    for k, v in MASK.items():
+        if k in text:
+            text = text.replace(k, f" {v} ")
+    text = re.sub(r"[ \t]{2,}", " ", text).strip()
+    # 缩写贴着标点时把空格收掉，例如 "MGTV 解锁" 保持，", MGTV " 这类不动
+    text = re.sub(r"\s+([，。、；：？！）」』])", r"\1", text)
+    return text
+
+
 def dir_of(key: str) -> str:
     """上游身份 → 分类目录名。"""
     return CAT_MAP.get(key, DEFAULT_CAT)

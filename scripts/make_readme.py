@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from catalog import APP_ALIAS, CATEGORIES, DEFAULT_CAT, DISPLAY, NOTES, dir_of  # noqa: E402
+from catalog import APP_ALIAS, CATEGORIES, DEFAULT_CAT, DISPLAY, NOTES, dir_of, mask  # noqa: E402
 
 BASE = "https://raw.githubusercontent.com/judy567/loon-plugins/main/"
 REPO = "https://github.com/judy567/loon-plugins"
@@ -72,11 +72,11 @@ def clean_desc(s: str) -> str:
 def app_key(name: str, src: str) -> str:
     """插件 → 归属的 App 名，用于「按 App 速查」。"""
     if src in APP_ALIAS:
-        return APP_ALIAS[src]
+        return mask(APP_ALIAS[src])
     s = re.sub(r"^[^\w\u4e00-\u9fa5]+", "", name)          # 去 emoji
     s = re.sub(r"(去广告|广告过滤|解锁会员|解锁|会员|增强|净化|精简|重定向|过滤器|挂载)$", "", s)
     s = s.strip(" ·-—:：+")
-    return s or Path(src).stem
+    return mask(s) or Path(src).stem
 
 
 def collect():
@@ -130,6 +130,10 @@ def collect():
             continue
         seen.add(r["path"])
         uniq.append(r)
+    for r in uniq:                    # 国内 App 名统一换成拼音首字母，见 catalog.MASK
+        r["name"] = mask(r["name"])
+        r["desc"] = mask(r["desc"])
+        r["note"] = mask(r["note"])
     return uniq
 
 
@@ -271,7 +275,7 @@ scripts/
 
 ## 已知问题
 
-- **`02-会员解锁` 和 `01-去广告` 里各有一条芒果 TV 插件**（`MangoTV-VIP.lpx` 与 `MangoTV_remove_ads.lpx`），功能重叠，**只开一条**。
+- **`02-会员解锁` 和 `01-去广告` 里各有一条 MGTV 插件**（`MangoTV-VIP.lpx` 与 `MangoTV_remove_ads.lpx`），功能重叠，**只开一条**。
 - **Pixiv 有三条**：`01-去广告/Pixiv.lpx`、`01-去广告/pixivAds.plugin`（去广告，二选一）、`04-应用增强/PixivEnhanced.plugin`（汉化翻译，可一起开）。
 - **`02-会员解锁/kuwo.plugin`** 的脚本会把响应体 POST 到作者服务器 `kuwo.120399.xyz`，介意就别开。
 - **`02-会员解锁/Nicegram.plugin`**、`CamScanner.plugin` 解锁的是两三年前的接口，装上没反应属于正常。
