@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/judy567/loon-plugins/main/<分类目录>/<文�
 | **哔哩哔哩漫画去广告** | 移除开屏广告、应用内悬浮窗、各类横幅广告、你可能喜欢、小说推荐、首页弹窗，精简首页标签、底… | [`BiliComic_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/BiliComic_remove_ads.lpx) | `fkingikelee` |
 | **高德地图去广告** | 移除开屏广告、首页推荐、搜索推荐、打车广告、地点推荐及广告，精简我的页面。 | [`Amap_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Amap_remove_ads.lpx) | `fkingikelee` |
 | **航旅纵横去广告** | 过滤航旅纵横广告 | [`Umetrip_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/Umetrip_remove_ads.lpx) | `fkingikelee` |
-| **京东 去广告 + 精简** | Surge 模块 JDPure v19 的 Loon 插件版，同时接管京东与京东外卖 Ap… | [`JDPure.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/JDPure.plugin) | 本地转换 |
+| **京东 去广告 + 精简** | v20：支持京东 16.2.0、京东外卖 16.1.83。主要功能：去除开屏广告及各类弹窗… | [`JDPure.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/JDPure.plugin) | 本地转换 |
 | **酷安去广告** | 过滤酷安广告 | [`CoolApk_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/CoolApk_remove_ads.lpx) | `fkingikelee` |
 | **夸克去广告** | 移除阅读广告、各页面弹窗及横幅，精简我的页面。 | [`QuarkBrowser_remove_ads.lpx`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/QuarkBrowser_remove_ads.lpx) | `fkingikelee` |
 | **米家去广告** | 移除米家开屏广告，移除设备页面顶部广告，移除我的页面轮播图广告。 （上游 jq 重写已改写… | [`MiJia.plugin`](https://raw.githubusercontent.com/judy567/loon-plugins/main/01-去广告/MiJia.plugin) | 本地转换 |
