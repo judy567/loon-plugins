@@ -1,5 +1,5 @@
 {
- "plugins": 71,
+ "plugins": 70,
  "hub_static": [
   {
    "name": "JDPure",
@@ -80,12 +80,17 @@
    ]
   }
  ],
- "deps_mirrored": 199,
+ "deps_mirrored": 198,
  "deps_failed": 2,
  "deps_cached": 0,
  "deep_mirrored": 43,
  "kelee_files": 388,
  "failed": [
+  [
+   "05-网络与访问/dev-loopback.lpx",
+   "plugin",
+   "内容不像插件（14B）"
+  ],
   [
    "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
    "dep",
@@ -97,7 +102,7 @@
    "jsdelivr: HTTP Error 404: Not Found"
   ]
  ],
- "changed": 2,
+ "changed": 12,
  "removed": [],
  "skipped_stages": []
 }
