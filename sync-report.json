@@ -80,7 +80,7 @@
    ]
   }
  ],
- "deps_mirrored": 198,
+ "deps_mirrored": 196,
  "deps_failed": 2,
  "deps_cached": 0,
  "deep_mirrored": 43,
@@ -102,7 +102,7 @@
    "jsdelivr: HTTP Error 404: Not Found"
   ]
  ],
- "changed": 7,
+ "changed": 11,
  "removed": [],
  "skipped_stages": []
 }
