@@ -81,28 +81,34 @@
   }
  ],
  "deps_mirrored": 196,
- "deps_failed": 2,
+ "deps_failed": 0,
  "deps_cached": 0,
  "deep_mirrored": 43,
  "kelee_files": 388,
- "failed": [
+ "failed": [],
+ "gone_upstream": [
   [
    "05-网络与访问/dev-loopback.lpx",
    "plugin",
-   "内容不像插件（14B）"
-  ],
+   "上游已删除（HTTP 404）"
+  ]
+ ],
+ "deps_gone": [
   [
    "_deps/gist/ddgksf2013/9e0f6c7341beea09a31aa309d9d7f502/buyitunes.js",
    "dep",
-   "curl: 内容异常（14B）"
+   "上游已删除（HTTP 404），仓内无旧副本"
   ],
   [
    "_deps/sooyaaabo/Loon/main/Icon/App-Icon/iTunes.png",
    "dep",
-   "jsdelivr: HTTP Error 404: Not Found"
+   "上游已删除（HTTP 404），仓内无旧副本"
   ]
  ],
- "changed": 11,
+ "frozen_plugins": [
+  "05-网络与访问/dev-loopback.lpx"
+ ],
+ "changed": 2,
  "removed": [],
  "skipped_stages": []
 }
