@@ -284,6 +284,7 @@ scripts/
   3. 上游脚本都绑定 App 版本（KWYY 11.3.8 / BDYY 5.2.5 / XMLY 9.4.50），App 升级到新大版本后接口变了，解锁自然会失效——这种情况只能等作者更新。
 - 如果 `raw.githubusercontent.com` 在你的网络下打不开（Loon 下载插件是直连的），换仓库根目录的 [`Plugin.mirrored.cdn.conf`](Plugin.mirrored.cdn.conf)，同一份文件换成 jsDelivr 线路。
 - **`08-其他/APPheji_Guding.plugin`** 作者已停更，只作留存。
+- **`05-网络与访问/dev-loopback.lpx` 上游仓库已删除该文件**（2026-12 起返回 404），仓内为最后一份可用副本，不再更新；同步遇到这类 404 只记进 `sync-report.json`，不再把每天的任务判红。
 - 三个上游只有 Cloudflare Workers / Pages 部署、没有 GitHub 源的插件（Forward 解锁、糖心 Vlog、墨鱼 ScriptHub）**仓库里没有对应文件**，`Plugin.mirrored.conf` 里仍保留原链（上游活着就能用，挂了就没有备份）。
 - 目录名带中文，所以直链里也有中文。GitHub 对原始中文和 `%E5%BF%85...` 这种编码两种写法都返回 200，Loon 导入时会自动编码，不用手动改。
 

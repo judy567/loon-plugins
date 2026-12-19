@@ -143,7 +143,7 @@ NOTES = {
     "zelbloo/CamScanner.plugin": "脚本来自 NobyDa 旧版，可能已失效",
     "Guding88/APPheji_Guding.plugin": "作者已停止更新（“不更了”），仅作留存",
     "hub/MT": "本质是**分流规则**不是重写，接管美团相关域名走向",
-    "ios151/dev-loopback.lpx": "需要手工在 `[General]` 加 `include-tun`，不是装上就生效",
+    "ios151/dev-loopback.lpx": "上游已删除（2026-12 起 404），仓内为最后可用副本；需要手工在 `[General]` 加 `include-tun`，不是装上就生效",
     "salem-2007/AntiRevoke.plugin": "让过期签名证书继续可用，与 TrollStore / 自签工具配合",
     "jams9488/iTunes.plugin": "插件设置里可切换三套原作者脚本",
     "Biliverse/BiliBili.Global.plugin": "与本目录 `BiliBili.Redirect` 可同时开，作用是换区 + 全区搜索",

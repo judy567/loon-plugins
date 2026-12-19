@@ -56,10 +56,23 @@ URL_RE = re.compile(r"https?://[^\s,;\"'\)>\]}]+")
 
 # ---------------------------------------------------------------- 抓取
 
+class Gone(Exception):
+    """上游返回 404/410：文件是真的没了，不是网络抖动。
+
+    这类条目保留仓内最后一份可用副本，记进 sync-report 的 gone_upstream /
+    deps_gone，但不让整次运行判红——否则每条失效源都会把每天的任务染成失败。
+    """
+
+
+def is_gone_body(data: bytes) -> bool:
+    return data[:40].lstrip().startswith(b"404: Not Found")
+
+
 def _curl(url: str) -> bytes:
     import subprocess
+    # -f：HTTP >= 400 直接失败退出（否则 404 的 "404: Not Found" 会被当成内容收下）
     out = subprocess.run(
-        ["curl", "-sSL", "--max-time", str(TIMEOUT), "-A", UA, url],
+        ["curl", "-sSLf", "--max-time", str(TIMEOUT), "-A", UA, url],
         capture_output=True,
     )
     if out.returncode != 0 or not out.stdout:
@@ -67,28 +80,49 @@ def _curl(url: str) -> bytes:
     return out.stdout
 
 
+def _get(url: str) -> bytes:
+    """urllib 取一次；404/410 明确抛 Gone，其它异常原样抛。"""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            raise Gone(f"上游已删除（HTTP {e.code}）") from None
+        raise
+
+
 def fetch(url: str) -> bytes:
+    gone = False
+    last = None
     for attempt in (1, 2):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                return r.read()
-        except Exception:
+            return _get(url)
+        except Gone as e:
+            gone, last = True, e
+            break                      # 404 重试没意义，直接走备用镜像
+        except Exception as e:
+            last = e
             time.sleep(0.3 * attempt)
     try:
         return _curl(url)
-    except Exception:
-        pass
+    except Exception as e:
+        last = last or e
     if "raw.githubusercontent.com/" in url:
         tail = url.split("raw.githubusercontent.com/", 1)[1]
         owner, rest = tail.split("/", 1)
         repo, _, path = rest.partition("/")
         branch, _, sub = path.partition("/")
         mirror = f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{sub}"
-        req = urllib.request.Request(mirror, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return r.read()
-    raise RuntimeError("all endpoints failed")
+        try:
+            data = _get(mirror)
+            if not is_gone_body(data):
+                return data
+        except Gone:
+            gone = True
+    if gone:
+        raise Gone("上游已删除（HTTP 404）")
+    raise RuntimeError(f"all endpoints failed: {last}")
 
 
 # ---------------------------------------------------------------- 校验
@@ -226,6 +260,8 @@ def main() -> int:
             skip = {x.strip() for x in a.split("=", 1)[1].split(",") if x.strip()}
 
     changed, failed = [], []
+    gone = []          # 上游已删除（404），保留旧副本、不判失败
+    frozen = []        # 其中仓内确实留着旧副本的插件路径
     items = json.loads(MANIFEST.read_text(encoding="utf-8"))["items"]
 
     # ---- 阶段 1：插件本体
@@ -240,13 +276,26 @@ def main() -> int:
                 failed.append([it["path"], "plugin", "离线模式且仓内无此文件"])
             continue
         data = None
+        err = None
+        is_gone = False
         for attempt in range(3):
             try:
                 data = fetch(it["url"])
                 break
+            except Gone as e:
+                err, is_gone = e, True
+                break                  # 404 再试也不会变，直接记下
             except Exception as e:
                 err = e
                 time.sleep(1.0 + attempt)
+        if is_gone:
+            f = ROOT / it["path"]
+            if f.exists() and f.stat().st_size > 0:
+                frozen.append(it["path"])
+            else:
+                failed.append([it["path"], "plugin", f"{err}，且仓内无旧副本"])
+            gone.append([it["path"], "plugin", str(err)])
+            continue
         if data is None:
             failed.append([it["path"], "plugin", f"下载失败: {err}"])
             continue
@@ -254,7 +303,8 @@ def main() -> int:
             failed.append([it["path"], "plugin", f"内容不像插件（{len(data)}B）"])
             continue
         plugins[it["path"]] = data
-    print(f"[1/7] 插件 {len(plugins)}/{len(items)} 抓取成功")
+    print(f"[1/7] 插件 {len(plugins)}/{len(items)} 抓取成功"
+          + (f"，上游已删 {len(gone)} 条（保留旧副本 {len(frozen)}）" if gone else ""))
 
     # ---- 阶段 2：script.hub 那批「实时转换」条目，本地离线转成静态插件
     hub_plugins = {}   # hub/<name>.plugin -> bytes
@@ -320,38 +370,56 @@ def main() -> int:
         print(f"[3/7] 跳过依赖抓取，复用本地 {len(dep_cached)} 条")
     def _urllib_get(url):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return r.read()
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                raise Gone(f"HTTP {e.code}") from None
+            raise
 
     def grab(u):
         """依次试 urllib → curl → jsDelivr，每一层都要内容校验通过才收。
 
         有的链路会把拦截页/错误页以 200 返回（实测 246KB HTML 冒充 .js），
         所以不能「拿到就算」，必须逐层校验。
+        返回 (u, data, err, is_gone)；is_gone=True 表示各层都明确 404。
         """
         ext = ext_of(u)
         err = "未知错误"
+        was_gone = False
         for label, url in (("direct", u), ("curl", u), ("jsdelivr", jsdelivr(u))):
             if not url:
                 continue
             try:
                 data = _curl(url) if label == "curl" else _urllib_get(url)
+            except Gone as e:
+                was_gone = True
+                err = f"{label}: {e}"
+                continue
             except Exception as e:
                 err = f"{label}: {e}"
                 continue
+            if is_gone_body(data):
+                was_gone = True
+                err = f"{label}: HTTP 404"
+                continue
             if looks_like_asset(data, ext):
-                return u, data, None
+                return u, data, None, False
             err = f"{label}: 内容异常（{len(data)}B）"
-        return u, None, err
+        return u, None, err, was_gone
 
     if "deps" in skip:
         dep_map_pending = {}
     else:
         dep_map_pending = dep_map
+    dep_gone = set()
     with ThreadPoolExecutor(WORKERS) as ex:
-        for u, data, err in ex.map(grab, sorted(dep_map_pending)):
+        for u, data, err, is_gone in ex.map(grab, sorted(dep_map_pending)):
             if err:
                 dep_bad[u] = err
+                if is_gone:
+                    dep_gone.add(u)
             else:
                 dep_ok[u] = data
                 write_if_changed(ROOT / dep_map[u], data, changed)
@@ -362,22 +430,33 @@ def main() -> int:
         still = {}
         for i, u in enumerate(sorted(dep_bad)):
             time.sleep(1.0 + 0.2 * (i % 3))
-            _, data, err = grab(u)
+            _, data, _err, is_gone = grab(u)
             if data:
                 dep_ok[u] = data
                 write_if_changed(ROOT / dep_map[u], data, changed)
+                dep_gone.discard(u)
             else:
-                still[u] = dep_bad[u]
+                still[u] = (dep_bad[u], is_gone)
         # 本轮抓不到但仓里已有旧副本的，保持指向本仓（陈旧好过回退上游）
         for u in list(still):
             f = ROOT / dep_map[u]
+            err, is_gone = still[u]
             if f.exists() and f.stat().st_size > 0:
                 dep_cached.add(u)
                 del still[u]
-        for u, err in still.items():
+            elif is_gone:
+                # 上游明确 404 且没有旧副本：记成「已消失」，不算运行失败
+                del still[u]
+                dep_gone.add(u)
+            else:
+                dep_gone.discard(u)
+        for u, (err, _) in still.items():
             failed.append([dep_map[u], "dep", err])
-        dep_bad = still
-    print(f"[3/7] 依赖已镜像 {len(dep_ok)} / 失败 {len(dep_bad)}")
+        dep_bad = {u: e for u, (e, _) in still.items()}
+    gone_deps = [[dep_map[u], "dep", "上游已删除（HTTP 404），仓内无旧副本"]
+                 for u in sorted(dep_gone)]
+    print(f"[3/7] 依赖已镜像 {len(dep_ok)} / 失败 {len(dep_bad)}"
+          + (f"，上游已删 {len(dep_gone)}" if dep_gone else ""))
 
     # ---- 阶段 3.5：再扫一层（JS 里引用别的 raw 文件，只备份不改写）
     deep = {}
@@ -490,7 +569,7 @@ def main() -> int:
     # 只清理「上游确实没有这个文件了」的；本次抓取失败的那几条要保留旧副本，
     # 否则一次网络抖动就会把插件从仓库里删掉。
     failed_paths = {p for p, _k, _w in failed}
-    keep = set(plugins) | set(hub_plugins)
+    keep = set(plugins) | set(hub_plugins) | set(frozen)
     removed = []
     for d in sorted(ROOT.glob("[0-9][0-9]-*")):
         if not d.is_dir():
@@ -530,6 +609,9 @@ def main() -> int:
         "deep_mirrored": deep_ok,
         "kelee_files": len(tree),
         "failed": failed,
+        "gone_upstream": gone,
+        "deps_gone": gone_deps,
+        "frozen_plugins": sorted(frozen),
         "changed": len(changed),
         "removed": removed,
         "skipped_stages": sorted(skip),
@@ -542,6 +624,11 @@ def main() -> int:
         print(f"  ... 另有 {len(changed)-20} 个")
     for p, kind, why in failed[:25]:
         print("  !", kind, p, "->", why)
+    gone_all = gone + gone_deps
+    if gone_all:
+        print(f"上游已删除 {len(gone_all)} 条（保留旧副本、不判失败）：")
+        for p, kind, why in gone_all[:25]:
+            print("  -", kind, p, "->", why)
 
     plugin_fail = [f for f in failed if f[1] in ("plugin", "hub")]
     dep_fail = [f for f in failed if f[1] == "dep"]
