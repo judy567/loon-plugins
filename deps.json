@@ -152,9 +152,7 @@
   "https://raw.githubusercontent.com/mist-whisper/Script/master/MangoTV/Mangotk.js": "_deps/mist-whisper/Script/master/MangoTV/Mangotk.js",
   "https://raw.githubusercontent.com/mist-whisper/Script/master/Pillow/Pillow.js": "_deps/mist-whisper/Script/master/Pillow/Pillow.js",
   "https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.png": "_deps/xingjiu29/Taobao/main/Taobao.png",
-  "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js": "_deps/xingjiu29/Taobao/refs/heads/main/Taobao.js",
-  "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/TaobaoBadge.js": "_deps/xingjiu29/Taobao/refs/heads/main/TaobaoBadge.js",
-  "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/TaobaoGlobal.js": "_deps/xingjiu29/Taobao/refs/heads/main/TaobaoGlobal.js"
+  "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js": "_deps/xingjiu29/Taobao/refs/heads/main/Taobao.js"
  },
  "deep_only": {
   "https://github.com/chavyleung/scripts/blob/master/box/switcher/box.switcher.js": "_deps/chavyleung/scripts/master/box/switcher/box.switcher.js",
