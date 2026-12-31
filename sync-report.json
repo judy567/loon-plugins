@@ -108,7 +108,7 @@
  "frozen_plugins": [
   "05-网络与访问/dev-loopback.lpx"
  ],
- "changed": 10,
+ "changed": 8,
  "removed": [],
  "skipped_stages": []
 }
